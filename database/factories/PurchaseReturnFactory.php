@@ -9,6 +9,7 @@ use App\Models\Purchase;
 use App\Models\PurchaseReturn;
 use App\Models\Shop;
 use App\Models\User;
+use App\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class PurchaseReturnFactory extends Factory
@@ -19,7 +20,13 @@ class PurchaseReturnFactory extends Factory
     {
         return [
             'shop_id' => Shop::factory(),
-            'purchase_id' => Purchase::factory(),
+            'purchase_id' => function (array $attributes): int {
+                $shop = $attributes['shop_id'] instanceof Shop
+                    ? $attributes['shop_id']
+                    : Shop::findOrFail($attributes['shop_id']);
+
+                return TenantContext::runAs($shop, fn () => Purchase::factory()->create(['shop_id' => $shop->id])->id);
+            },
             'return_no' => 'PRET-'.fake()->unique()->numerify('####'),
             'status' => ReturnStatus::Completed,
             'total' => '10.00',
