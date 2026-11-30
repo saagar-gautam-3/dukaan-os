@@ -12,6 +12,8 @@ use App\Models\ExpenseCategory;
 use App\Models\Sale;
 use App\Models\ShopUser;
 use App\Models\StockBalance;
+use App\Models\StockTake;
+use App\Models\StockTakeItem;
 use App\Models\SupplierLedgerEntry;
 use App\Models\User;
 use App\Policies\CashSessionPolicy;
@@ -22,6 +24,7 @@ use App\Policies\ExpensePolicy;
 use App\Policies\SalePolicy;
 use App\Policies\ShopUserPolicy;
 use App\Policies\StockPolicy;
+use App\Policies\StockTakePolicy;
 use App\Policies\SupplierLedgerEntryPolicy;
 use App\Tenancy\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -62,6 +65,8 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Gate::policy(StockBalance::class, StockPolicy::class);
+        Gate::policy(StockTake::class, StockTakePolicy::class);
+        Gate::policy(StockTakeItem::class, StockTakePolicy::class);
         Gate::policy(Sale::class, SalePolicy::class);
         Gate::policy(ShopUser::class, ShopUserPolicy::class);
         Gate::policy(Customer::class, CustomerPolicy::class);
