@@ -45,6 +45,10 @@ class StockTake extends Model
         'started_at',
         'completed_at',
         'cancelled_at',
+        'total_gain_value',
+        'total_loss_value',
+        'counted_items_count',
+        'adjusted_items_count',
     ];
 
     protected $casts = [
@@ -52,6 +56,10 @@ class StockTake extends Model
         'started_at' => 'datetime',
         'completed_at' => 'datetime',
         'cancelled_at' => 'datetime',
+        'total_gain_value' => 'decimal:2',
+        'total_loss_value' => 'decimal:2',
+        'counted_items_count' => 'integer',
+        'adjusted_items_count' => 'integer',
     ];
 
     public function startedBy(): BelongsTo

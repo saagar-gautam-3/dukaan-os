@@ -43,6 +43,8 @@ class StockTakeItem extends Model
         'counted_qty',
         'difference',
         'unit_cost',
+        'adjusted_at',
+        'adjustment_movement_id',
     ];
 
     protected $casts = [
@@ -50,6 +52,8 @@ class StockTakeItem extends Model
         'counted_qty' => 'decimal:3',
         'difference' => 'decimal:3',
         'unit_cost' => 'decimal:2',
+        'adjusted_at' => 'datetime',
+        'adjustment_movement_id' => 'integer',
     ];
 
     public function stockTake(): BelongsTo
