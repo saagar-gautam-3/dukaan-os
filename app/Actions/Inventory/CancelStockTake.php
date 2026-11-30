@@ -34,6 +34,10 @@ class CancelStockTake
             throw new InvalidArgumentException(__('errors.tenant_context_missing'));
         }
 
+        if (TenantContext::has() && (int) TenantContext::getShopId() !== (int) $take->shop_id) {
+            throw new InvalidArgumentException(__('errors.tenant_context_missing'));
+        }
+
         $shop = Shop::findOrFail($take->shop_id);
 
         return TenantContext::runAs($shop, function () use ($take, $actor): StockTake {

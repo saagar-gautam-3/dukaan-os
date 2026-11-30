@@ -94,6 +94,7 @@ return [
     'stock_take_not_open' => 'Only open stock takes can be counted or cancelled.',
     'stock_take_invalid_status' => 'This stock take cannot be changed in its current status.',
     'stock_take_item_not_found' => 'The product is not part of this stock take.',
+    'stock_take_not_found' => 'The stock take was not found.',
     'counted_qty_invalid' => 'Counted quantity must be zero or greater with at most three decimal places.',
     'stock_take_immutable' => 'Completed or cancelled stock takes are immutable and cannot be modified.',
     'stock_take_cannot_delete' => 'Completed or cancelled stock takes cannot be deleted.',

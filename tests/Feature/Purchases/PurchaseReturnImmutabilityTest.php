@@ -100,9 +100,18 @@ class PurchaseReturnImmutabilityTest extends TestCase
                 'trg_purchase_returns_prevent_delete',
                 'trg_purchase_return_items_prevent_update',
                 'trg_purchase_return_items_prevent_delete',
+                'trg_stock_takes_restrict_update',
+                'trg_stock_takes_prevent_delete',
+                'trg_stock_take_items_restrict_update',
+                'trg_stock_take_items_prevent_delete',
             ])
             ->pluck('TRIGGER_NAME')
             ->all();
-        $this->assertCount(4, $names);
+        $this->assertCount(8, $names);
+
+        $total = DB::table('information_schema.TRIGGERS')
+            ->where('TRIGGER_SCHEMA', DB::getDatabaseName())
+            ->count();
+        $this->assertSame(40, (int) $total);
     }
 }

@@ -8,7 +8,6 @@ use App\Enums\StockTakeStatus;
 use App\Models\Shop;
 use App\Models\StockTake;
 use App\Models\User;
-use App\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class StockTakeFactory extends Factory

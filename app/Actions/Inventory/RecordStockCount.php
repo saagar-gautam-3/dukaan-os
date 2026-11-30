@@ -23,9 +23,6 @@ class RecordStockCount
         return $this->execute(...$args);
     }
 
-    /**
-     * @param  string|int|float|null  $countedQty
-     */
     public function execute(
         StockTake|array|null $take = null,
         Product|int|null $product = null,
@@ -79,6 +76,10 @@ class RecordStockCount
             $countedQty = null;
         }
 
+        if (TenantContext::has() && (int) TenantContext::getShopId() !== (int) $take->shop_id) {
+            throw new InvalidArgumentException(__('errors.tenant_context_missing'));
+        }
+
         $shop = Shop::findOrFail($take->shop_id);
 
         return TenantContext::runAs($shop, function () use (
@@ -102,11 +103,15 @@ class RecordStockCount
                     throw new InvalidArgumentException(__('errors.stock_take_not_open'));
                 }
 
-                /** @var StockTakeItem $item */
+                /** @var StockTakeItem|null $item */
                 $item = StockTakeItem::where('stock_take_id', $lockedTake->id)
                     ->where('product_id', $product->id)
                     ->lockForUpdate()
-                    ->firstOrFail();
+                    ->first();
+
+                if (! $item instanceof StockTakeItem) {
+                    throw new InvalidArgumentException(__('errors.stock_take_item_not_found'));
+                }
 
                 $previousCount = $item->counted_qty === null ? null : (string) $item->counted_qty;
 

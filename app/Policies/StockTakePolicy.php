@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Enums\StockTakeStatus;
 use App\Models\StockTake;
 use App\Models\StockTakeItem;
 use App\Models\User;
@@ -70,7 +71,7 @@ class StockTakePolicy extends TenantPolicy
 
         if ($model instanceof StockTakeItem) {
             $status = $model->stockTake?->status;
-            $isOpen = $status instanceof \App\Enums\StockTakeStatus ? $status->isOpen() : \App\Enums\StockTakeStatus::tryFrom((string) $status)?->isOpen() ?? true;
+            $isOpen = $status instanceof StockTakeStatus ? $status->isOpen() : StockTakeStatus::tryFrom((string) $status)?->isOpen() ?? true;
             if (! $isOpen) {
                 return false;
             }
