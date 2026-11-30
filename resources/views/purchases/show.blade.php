@@ -27,6 +27,13 @@
             <a href="{{ route('purchases.index') }}" class="btn btn-outline-secondary btn-sm">
                 <i class="bi bi-arrow-left me-1"></i>{{ __('common.back') }}
             </a>
+            @if($purchase->isPosted())
+                @canRoute('purchases.return', $purchase)
+                <a href="{{ route('purchases.return', $purchase) }}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-arrow-return-left me-1"></i>{{ __('purchases.return_items') }}
+                </a>
+                @endCanRoute
+            @endif
             @if(! $purchase->isPosted())
                 @canRoute('purchases.post', $purchase)
                 <form method="POST" action="{{ route('purchases.post', $purchase) }}" class="d-inline" onsubmit="return confirm('{{ __('purchases.post_confirmation') }}')">

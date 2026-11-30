@@ -34,6 +34,7 @@ return [
     'posted_success' => 'Purchase successfully posted and stock received into inventory.',
     'return_success' => 'Purchase return recorded successfully.',
     'return_title' => 'Purchase Return',
+    'return_items' => 'Return items',
     'return_quantity' => 'Return Qty',
     'return_reason' => 'Return Reason',
     'return_reason_damaged' => 'Damaged',

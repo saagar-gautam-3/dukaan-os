@@ -146,7 +146,11 @@ class PurchaseController extends Controller
 
     public function showReturn(Purchase $purchase, PurchaseReturn $purchaseReturn): View
     {
-        $this->authorize('view', $purchase);
+        $this->authorize('return', $purchase);
+
+        if ((int) $purchaseReturn->purchase_id !== (int) $purchase->id) {
+            abort(404);
+        }
 
         $purchaseReturn->loadMissing('items.product');
 

@@ -57,6 +57,6 @@ class PurchasePolicy extends TenantPolicy
             return false;
         }
 
-        return $this->checkTenantAndPermission($user, $purchase, 'purchases.manage');
+        return $this->checkTenantAndPermission($user, $purchase, 'purchases.return');
     }
 }

@@ -34,6 +34,7 @@ return [
     'posted_success' => 'खरिद सफलतापूर्वक दाखिला गरियो र मौज्दात थपियो।',
     'return_success' => 'खरिद फिर्ता सफलतापूर्वक दर्ता गरियो।',
     'return_title' => 'खरिद फिर्ता',
+    'return_items' => '?????? ????????',
     'return_quantity' => 'फिर्ता मात्रा',
     'return_reason' => 'फिर्ता कारण',
     'return_reason_damaged' => 'क्षतिग्रस्त',
