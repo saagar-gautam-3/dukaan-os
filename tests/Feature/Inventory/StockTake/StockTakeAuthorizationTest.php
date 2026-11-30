@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Inventory\StockTake;
 
 use App\Actions\Inventory\StartStockTake;
+use App\Enums\StockTakeStatus;
 use App\Models\StockTake;
 use App\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -28,6 +29,8 @@ class StockTakeAuthorizationTest extends TestCase
         [$shop, $roles, $users, $memberships] = $this->stockTakeShopWithRoles();
         $this->stockTakeProduct($shop);
         $take = app(StartStockTake::class)->execute($shop, $users['Shop Owner'], []);
+        $take->status = StockTakeStatus::Counting;
+        $take->save();
 
         foreach (['Shop Owner', 'Manager', 'Inventory Staff'] as $roleName) {
             TenantContext::setShop($shop, $memberships[$roleName]);
@@ -36,6 +39,7 @@ class StockTakeAuthorizationTest extends TestCase
             $this->assertTrue(Gate::allows('create', StockTake::class), $roleName.' should create');
             $this->assertTrue(Gate::allows('record', $take), $roleName.' should record');
             $this->assertTrue(Gate::allows('cancel', $take), $roleName.' should cancel');
+            $this->assertTrue(Gate::allows('complete', $take), $roleName.' should complete');
         }
 
         foreach (['Accountant', 'Cashier'] as $roleName) {
@@ -45,6 +49,7 @@ class StockTakeAuthorizationTest extends TestCase
             $this->assertFalse(Gate::allows('create', StockTake::class), $roleName.' should not create');
             $this->assertFalse(Gate::allows('record', $take), $roleName.' should not record');
             $this->assertFalse(Gate::allows('cancel', $take), $roleName.' should not cancel');
+            $this->assertFalse(Gate::allows('complete', $take), $roleName.' should not complete');
         }
     }
 
@@ -61,5 +66,6 @@ class StockTakeAuthorizationTest extends TestCase
 
         $this->assertFalse(Gate::allows('view', $takeA));
         $this->assertFalse(Gate::allows('record', $takeA));
+        $this->assertFalse(Gate::allows('complete', $takeA));
     }
 }
