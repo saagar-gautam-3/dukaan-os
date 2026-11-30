@@ -127,6 +127,9 @@ Route::middleware(['auth', 'verified', 'tenant.resolve', 'shop.access'])->group(
     // Purchases
     Route::resource('purchases', PurchaseController::class)->except(['edit', 'update']);
     Route::post('/purchases/{purchase}/post', [PurchaseController::class, 'post'])->name('purchases.post');
+    Route::get('/purchases/{purchase}/return', [PurchaseController::class, 'returnForm'])->name('purchases.return');
+    Route::post('/purchases/{purchase}/return', [PurchaseController::class, 'processReturn'])->name('purchases.return.store');
+    Route::get('/purchases/{purchase}/returns/{purchaseReturn}', [PurchaseController::class, 'showReturn'])->name('purchases.returns.show');
 
     // Sales & POS
     Route::get('/pos', [SaleController::class, 'pos'])->name('pos');

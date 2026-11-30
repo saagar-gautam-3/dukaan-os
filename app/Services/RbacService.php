@@ -34,6 +34,7 @@ class RbacService
         'sales.return' => 'Process sale returns',
         'purchases.view' => 'View purchases',
         'purchases.manage' => 'Create and edit purchases',
+        'purchases.return' => 'Process purchase returns',
         'customers.view' => 'View customers and ledgers (Udhar Khata)',
         'customers.manage' => 'Manage customers and record payments',
         'udhar.view' => 'View udhar khata and customer ledgers',
@@ -90,7 +91,7 @@ class RbacService
                     'users.view', 'products.view', 'products.manage',
                     'inventory.view', 'inventory.manage', 'sales.view',
                     'sales.create', 'sales.cancel', 'sales.return', 'purchases.view',
-                    'purchases.manage', 'customers.view', 'customers.manage',
+                    'purchases.manage', 'purchases.return', 'customers.view', 'customers.manage',
                     'udhar.view', 'udhar.collect', 'udhar.remind',
                     'suppliers.view', 'suppliers.manage', 'suppliers.pay', 'expenses.view',
                     'expenses.create', 'expenses.manage', 'expenses.delete',
@@ -110,7 +111,7 @@ class RbacService
                 'Accountant' => [
                     'sales.view', 'purchases.view', 'expenses.view',
                     'expenses.create', 'expenses.manage', 'customers.view',
-                    'suppliers.view', 'suppliers.pay', 'udhar.view', 'cash.view',
+                    'suppliers.view', 'suppliers.pay', 'purchases.return', 'udhar.view', 'cash.view',
                     'reports.view', 'reports.profit.view', 'reports.export',
                 ],
             ];

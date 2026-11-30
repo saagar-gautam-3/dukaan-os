@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Enums\LedgerEntryType;
 use App\Enums\SaleStatus;
 use App\Models\Customer;
 use App\Models\CustomerLedgerEntry;
@@ -167,11 +168,23 @@ class LedgerService
             }
 
             if (Money::compare($balance, '0', 2) < 0) {
-                $drifts[] = [
-                    'supplier_id' => (int) $supplierId,
-                    'balance' => $balance,
-                    'reason' => 'negative_balance',
-                ];
+                // Purchase-return credits can legitimately leave a supplier with a
+                // negative balance (supplier owes us). Only flag negative balances
+                // that are not explained by purchase-return credits.
+                $returnCredits = (string) SupplierLedgerEntry::where('shop_id', $shopId)
+                    ->where('supplier_id', (int) $supplierId)
+                    ->where('entry_type', LedgerEntryType::PurchaseReturnCredit->value)
+                    ->sum('credit');
+
+                $otherBalance = Money::add($balance, $returnCredits, 2);
+
+                if (Money::compare($otherBalance, '0', 2) < 0) {
+                    $drifts[] = [
+                        'supplier_id' => (int) $supplierId,
+                        'balance' => $balance,
+                        'reason' => 'negative_balance',
+                    ];
+                }
             }
         }
 

@@ -17,6 +17,7 @@ enum LedgerEntryType: string
     // Supplier ledger entry types
     case PurchaseDebit = 'purchase_debit';   // purchase creates payable
     case SupplierPaymentCredit = 'supplier_payment_credit'; // payment to supplier
+    case PurchaseReturnCredit = 'purchase_return_credit'; // purchase return reduces payable / creates supplier credit
 
     public function label(): string
     {
@@ -29,6 +30,7 @@ enum LedgerEntryType: string
             self::ManualCredit => 'Manual Credit',
             self::PurchaseDebit => 'Purchase',
             self::SupplierPaymentCredit => 'Payment to Supplier',
+            self::PurchaseReturnCredit => 'Purchase Return',
         };
     }
 }
