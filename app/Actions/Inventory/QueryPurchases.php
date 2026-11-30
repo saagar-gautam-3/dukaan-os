@@ -14,7 +14,7 @@ class QueryPurchases
      */
     public function execute(array $filters = [], int $perPage = 15): LengthAwarePaginator
     {
-        $query = Purchase::with(['supplier', 'warehouse', 'createdBy'])->latest();
+        $query = Purchase::with(['supplier', 'warehouse', 'createdBy', 'returns'])->latest();
 
         if (! empty($filters['status'])) {
             $query->where('status', $filters['status']);

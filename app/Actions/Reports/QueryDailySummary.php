@@ -13,6 +13,7 @@ use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\Sale;
 use App\Models\Shop;
+use App\Models\SupplierLedgerEntry;
 use App\Services\CashReportService;
 use App\Services\ProfitReportService;
 use App\Support\Money;
@@ -212,7 +213,20 @@ final class QueryDailySummary
             ->selectRaw('COALESCE(SUM(grand_total), 0) AS amount')
             ->value('amount') ?? '0.00';
 
-        return ['total' => Money::round((string) $total, 2)];
+        $returns = SupplierLedgerEntry::where('shop_id', $shop->id)
+            ->where('entry_type', LedgerEntryType::PurchaseReturnCredit->value)
+            ->where('created_at', '>=', $from->toDateTimeString())
+            ->where('created_at', '<', $to->toDateTimeString())
+            ->selectRaw('COALESCE(SUM(credit), 0) AS amount')
+            ->value('amount') ?? '0.00';
+
+        $net = Money::subtract((string) $total, (string) $returns, 2);
+
+        return [
+            'total' => Money::round($net, 2),
+            'gross' => Money::round((string) $total, 2),
+            'returns' => Money::round((string) $returns, 2),
+        ];
     }
 
     private function cash(Shop $shop, $from, $to): array

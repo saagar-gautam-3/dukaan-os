@@ -90,7 +90,13 @@
                                 </td>
                                 <td><code>{{ $supplier->pan_vat ?: '—' }}</code></td>
                                 <td class="small text-muted">{{ $supplier->address ?: '—' }}</td>
-                                <td class="text-end fw-bold text-nowrap">@npr($supplier->balance)</td>
+                                <td class="text-end fw-bold text-nowrap">
+    @if(\App\Support\Money::compare((string) $supplier->balance, '0', 2) < 0)
+        {{ __('suppliers.supplier_credit', ['amount' => \App\Support\NepaliNumber::formatNpr(\App\Support\Money::multiply((string) $supplier->balance, '-1', 2))]) }}
+    @else
+        @npr($supplier->balance)
+    @endif
+</td>
                                 <td class="text-end pe-3">
                                     <div class="btn-group btn-group-sm flex-wrap justify-content-end">
                                         @canRoute('suppliers.payments.create', $supplier)
@@ -143,7 +149,13 @@
                         </div>
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="small text-muted">{{ __('suppliers.balance') }}</span>
-                            <span class="fw-bold">@npr($supplier->balance)</span>
+                            <span class="fw-bold">
+    @if(\App\Support\Money::compare((string) $supplier->balance, '0', 2) < 0)
+        {{ __('suppliers.supplier_credit', ['amount' => \App\Support\NepaliNumber::formatNpr(\App\Support\Money::multiply((string) $supplier->balance, '-1', 2))]) }}
+    @else
+        @npr($supplier->balance)
+    @endif
+</span>
                         </div>
                         <div class="d-flex justify-content-end gap-1 pt-1 border-top flex-wrap">
                             @canRoute('suppliers.payments.create', $supplier)

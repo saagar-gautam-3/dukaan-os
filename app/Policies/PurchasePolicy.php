@@ -50,4 +50,13 @@ class PurchasePolicy extends TenantPolicy
 
         return $this->checkTenantAndPermission($user, $purchase, 'purchases.manage');
     }
+
+    public function return(User $user, Purchase $purchase): bool
+    {
+        if (! $purchase->isPosted()) {
+            return false;
+        }
+
+        return $this->checkTenantAndPermission($user, $purchase, 'purchases.return');
+    }
 }

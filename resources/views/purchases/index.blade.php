@@ -107,6 +107,9 @@
                                     <span class="badge {{ $isPosted ? 'bg-success' : 'bg-warning text-dark' }} px-2 py-1">
                                         {{ $isPosted ? __('purchases.status_posted') : __('purchases.status_draft') }}
                                     </span>
+                                    @if($purchase->returns->isNotEmpty())
+                                        <span class="badge bg-info text-dark px-2 py-1 ms-1">{{ __('purchases.returned') }}</span>
+                                    @endif
                                 </td>
                                 <td class="text-end pe-3">
                                     <div class="btn-group btn-group-sm">
@@ -157,6 +160,9 @@
                             <span class="badge {{ $isPosted ? 'bg-success' : 'bg-warning text-dark' }} px-2 py-1">
                                 {{ $isPosted ? __('purchases.status_posted') : __('purchases.status_draft') }}
                             </span>
+                            @if($purchase->returns->isNotEmpty())
+                                <span class="badge bg-info text-dark px-2 py-1 ms-1">{{ __('purchases.returned') }}</span>
+                            @endif
                         </div>
                         <div class="d-flex justify-content-between align-items-center my-2">
                             <span class="text-muted small">{{ $purchase->purchase_date?->format('Y-m-d') }}</span>

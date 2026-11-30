@@ -113,6 +113,9 @@ final class RoutePermissionMap
         'purchases.show' => ['permissions' => ['purchases.view'], 'ability' => 'view'],
         'purchases.post' => ['permissions' => ['purchases.manage'], 'ability' => 'post'],
         'purchases.destroy' => ['permissions' => ['purchases.manage'], 'ability' => 'delete'],
+        'purchases.return' => ['permissions' => ['purchases.return'], 'ability' => 'return'],
+        'purchases.return.store' => ['permissions' => ['purchases.return'], 'ability' => 'return'],
+        'purchases.returns.show' => ['permissions' => ['purchases.view'], 'ability' => 'view'],
 
         // Reports.
         'reports.daily-summary' => ['permissions' => ['reports.view']],

@@ -30,7 +30,9 @@ return [
     'entry_type' => [
         'purchase_debit' => 'Purchase',
         'supplier_payment_credit' => 'Payment to supplier',
+        'purchase_return_credit' => 'Purchase return',
     ],
+    'supplier_credit' => 'Supplier credit: :amount',
     'subtitle' => 'Manage distributors, wholesalers, and supplier contacts',
     'add_supplier' => 'Add Supplier',
     'edit_supplier' => 'Edit Supplier',

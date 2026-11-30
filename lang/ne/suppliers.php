@@ -30,7 +30,9 @@ return [
     'entry_type' => [
         'purchase_debit' => 'खरिद',
         'supplier_payment_credit' => 'आपूर्तिकर्तालाई भुक्तानी',
+        'purchase_return_credit' => 'खरिद फिर्ता',
     ],
+    'supplier_credit' => 'आपूर्तिकर्ता क्रेडिट: :amount',
     'subtitle' => 'थोक बिक्रेता, डिलर तथा सप्लायरहरूको विवरण व्यवस्थापन',
     'add_supplier' => 'नयाँ सप्लायर थप्नुहोस्',
     'edit_supplier' => 'सप्लायर सच्याउनुहोस्',

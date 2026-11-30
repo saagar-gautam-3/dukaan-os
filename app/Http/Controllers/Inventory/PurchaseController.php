@@ -9,11 +9,16 @@ use App\Actions\Inventory\PostPurchase;
 use App\Actions\Inventory\QueryPurchaseDetails;
 use App\Actions\Inventory\QueryPurchaseFormData;
 use App\Actions\Inventory\QueryPurchases;
+use App\Actions\Inventory\ReturnPurchase;
 use App\Actions\Inventory\StorePurchase;
 use App\Exceptions\ImmutableRecordException;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Inventory\ReturnPurchaseRequest;
 use App\Http\Requests\Inventory\StorePurchaseRequest;
 use App\Models\Purchase;
+use App\Models\PurchaseReturn;
+use App\Models\PurchaseReturnItem;
+use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -70,6 +75,7 @@ class PurchaseController extends Controller
         $this->authorize('view', $purchase);
 
         $queryPurchaseDetails->handle($purchase);
+        $purchase->loadMissing('returns');
 
         return view('purchases.show', compact('purchase'));
     }
@@ -92,6 +98,71 @@ class PurchaseController extends Controller
 
             return back()->with('error', __('common.error_generic'));
         }
+    }
+
+    /**
+     * Return form.
+     */
+    public function returnForm(Purchase $purchase): View
+    {
+        $this->authorize('return', $purchase);
+
+        $purchase->loadMissing('items.product');
+
+        $returned = PurchaseReturnItem::where('shop_id', $purchase->shop_id)
+            ->whereIn('purchase_item_id', $purchase->items->pluck('id'))
+            ->selectRaw('purchase_item_id, COALESCE(SUM(quantity), 0) as returned_qty')
+            ->groupBy('purchase_item_id')
+            ->pluck('returned_qty', 'purchase_item_id');
+
+        return view('purchases.return', compact('purchase', 'returned'));
+    }
+
+    /**
+     * Process return.
+     */
+    public function processReturn(ReturnPurchaseRequest $request, Purchase $purchase, ReturnPurchase $returnPurchase): RedirectResponse
+    {
+        $this->authorize('return', $purchase);
+
+        try {
+            $data = $request->validated();
+            $filteredItems = array_values(array_filter($data['items'], fn ($i) => Money::compare((string) ($i['quantity'] ?? '0'), '0', 3) > 0));
+
+            if (empty($filteredItems)) {
+                return back()->withInput()->with('error', __('errors.return_quantity_required'));
+            }
+
+            $returnPurchase->handle(
+                $purchase,
+                (int) auth()->id(),
+                $filteredItems,
+                (string) ($data['reason'] ?? ''),
+                $request->string('idempotency_key')->toString() ?: null
+            );
+
+            return redirect()->route('purchases.show', $purchase)
+                ->with('status', __('purchases.return_success'));
+        } catch (InvalidArgumentException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        } catch (Throwable $e) {
+            report($e);
+
+            return back()->withInput()->with('error', __('common.error_generic'));
+        }
+    }
+
+    public function showReturn(Purchase $purchase, PurchaseReturn $purchaseReturn): View
+    {
+        $this->authorize('return', $purchase);
+
+        if ((int) $purchaseReturn->purchase_id !== (int) $purchase->id) {
+            abort(404);
+        }
+
+        $purchaseReturn->loadMissing('items.product');
+
+        return view('purchases.return-show', compact('purchase', 'purchaseReturn'));
     }
 
     /**
