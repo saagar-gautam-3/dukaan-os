@@ -202,4 +202,26 @@
         </div>
     </div>
 </div>
+
+    <!-- Returns -->
+    @if($purchase->returns->isNotEmpty())
+    <div class="card shadow-sm border-0 rounded-3 mb-4">
+        <div class="card-header bg-white py-3 border-bottom"><h5 class="fw-bold mb-0 text-dark">{{ __('purchases.returns') ?? 'Returns' }}</h5></div>
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr><th>{{ __('purchases.return_no') }}</th><th>{{ __('purchases.return_date') ?? 'Date' }}</th><th class="text-end">{{ __('purchases.grand_total') }}</th><th></th></tr></thead>
+                <tbody>
+                    @foreach($purchase->returns as $r)
+                    <tr>
+                        <td>{{ $r->return_no }}</td>
+                        <td>{{ $r->processed_at?->format('Y-m-d') }}</td>
+                        <td class="text-end">@npr($r->total)</td>
+                        <td class="text-end"><a href="{{ route('purchases.returns.show', [$purchase, $r]) }}" class="btn btn-sm btn-outline-info">{{ __('ui.view') }}</a></td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @endif
 @endsection

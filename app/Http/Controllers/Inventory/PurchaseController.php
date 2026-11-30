@@ -17,6 +17,7 @@ use App\Http\Requests\Inventory\ReturnPurchaseRequest;
 use App\Http\Requests\Inventory\StorePurchaseRequest;
 use App\Models\Purchase;
 use App\Models\PurchaseReturn;
+use App\Models\PurchaseReturnItem;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -74,6 +75,7 @@ class PurchaseController extends Controller
         $this->authorize('view', $purchase);
 
         $queryPurchaseDetails->handle($purchase);
+        $purchase->loadMissing('returns');
 
         return view('purchases.show', compact('purchase'));
     }
@@ -107,7 +109,13 @@ class PurchaseController extends Controller
 
         $purchase->loadMissing('items.product');
 
-        return view('purchases.return', compact('purchase'));
+        $returned = PurchaseReturnItem::where('shop_id', $purchase->shop_id)
+            ->whereIn('purchase_item_id', $purchase->items->pluck('id'))
+            ->selectRaw('purchase_item_id, COALESCE(SUM(quantity), 0) as returned_qty')
+            ->groupBy('purchase_item_id')
+            ->pluck('returned_qty', 'purchase_item_id');
+
+        return view('purchases.return', compact('purchase', 'returned'));
     }
 
     /**
