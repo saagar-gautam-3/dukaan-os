@@ -63,6 +63,15 @@ class StockTakePolicy extends TenantPolicy
         return $this->checkTenantAndPermission($user, $model, 'stock.take');
     }
 
+    public function complete(User $user, StockTake $model): bool
+    {
+        if ($model->status !== StockTakeStatus::Counting) {
+            return false;
+        }
+
+        return $this->checkTenantAndPermission($user, $model, 'stock.take');
+    }
+
     public function delete(User $user, StockTake|StockTakeItem $model): bool
     {
         if ($model instanceof StockTake && ! $model->isOpen()) {

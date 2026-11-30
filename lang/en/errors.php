@@ -100,4 +100,10 @@ return [
     'stock_take_cannot_delete' => 'Completed or cancelled stock takes cannot be deleted.',
     'stock_take_items_immutable' => 'Stock take items of a completed or cancelled take are immutable.',
     'stock_take_items_cannot_delete' => 'Stock take items of a completed or cancelled take cannot be deleted.',
+    'stock_take_no_counts' => 'Record at least one count before completing the stock take.',
+    'stock_take_not_counting' => 'Only a stock take in counting status can be completed.',
+    'stock_take_already_completed' => 'This stock take has already been completed.',
+    'stock_take_cancelled' => 'Cancelled stock takes cannot be completed.',
+    'stock_take_negative_stock' => 'Completing this stock take would make stock negative for: :products.',
+    'stock_take_no_warehouse' => 'No warehouse was found for this shop to apply stock adjustments.',
 ];
