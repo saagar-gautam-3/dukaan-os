@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Inventory\StockTake;
 
+use App\Actions\Inventory\CancelStockTake;
+use App\Actions\Inventory\StartStockTake;
 use App\Enums\StockTakeStatus;
 use App\Models\Category;
+use App\Models\Role;
 use App\Models\Shop;
+use App\Models\ShopUser;
 use App\Models\StockTake;
 use App\Models\StockTakeItem;
-use App\Services\RbacService;
+use App\Models\User;
 use App\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Inventory\StockTake\Concerns\CreatesStockTakeFixture;
@@ -38,11 +42,11 @@ final class StockTakeHttpTest extends TestCase
     public function test_index_requires_permission(): void
     {
         [$shop, $roles, $users, $memberships] = $this->stockTakeShopWithRoles();
-        $noPermUser = \App\Models\User::factory()->create();
-        \App\Models\ShopUser::factory()->create([
+        $noPermUser = User::factory()->create();
+        ShopUser::factory()->create([
             'shop_id' => $shop->id,
             'user_id' => $noPermUser->id,
-            'role_id' => \App\Models\Role::factory()->create(['shop_id' => $shop->id, 'name' => 'NoPerms'])->id,
+            'role_id' => Role::factory()->create(['shop_id' => $shop->id, 'name' => 'NoPerms'])->id,
             'status' => 'active',
         ]);
         TenantContext::setShop($shop);
@@ -60,11 +64,11 @@ final class StockTakeHttpTest extends TestCase
     {
         [$shopA] = $this->stockTakeShopAndUser();
         $productA = $this->stockTakeProduct($shopA);
-        $userA = \App\Models\User::factory()->create();
+        $userA = User::factory()->create();
         TenantContext::runAs($shopA, function () use ($shopA, $userA) {
-            \App\Models\ShopUser::factory()->create(['shop_id' => $shopA->id, 'user_id' => $userA->id, 'status' => 'active']);
+            ShopUser::factory()->create(['shop_id' => $shopA->id, 'user_id' => $userA->id, 'status' => 'active']);
         });
-        $takeA = app(\App\Actions\Inventory\StartStockTake::class)->execute($shopA, $userA, []);
+        $takeA = app(StartStockTake::class)->execute($shopA, $userA, []);
 
         TenantContext::reset();
         [$shopB, $rolesB, $usersB, $membershipsB] = $this->stockTakeShopWithRoles();
@@ -111,7 +115,7 @@ final class StockTakeHttpTest extends TestCase
         $warehouse = $this->stockTakeWarehouse($shop);
         $this->stockTakeWarehouseBalance($shop, $warehouse, $product, '10.000');
 
-        $take = app(\App\Actions\Inventory\StartStockTake::class)->execute($shop, $users['Shop Owner'], []);
+        $take = app(StartStockTake::class)->execute($shop, $users['Shop Owner'], []);
         $take->status = StockTakeStatus::Counting;
         $take->save();
         // reopen as counting not needed; start already draft. Record counts allowed when open.
@@ -160,7 +164,7 @@ final class StockTakeHttpTest extends TestCase
     public function test_counts_reject_foreign_item_and_over_100_entries(): void
     {
         [$shop, $users, $memberships] = $this->ownerContext();
-        $take = app(\App\Actions\Inventory\StartStockTake::class)->execute($shop, $users['Shop Owner'], []);
+        $take = app(StartStockTake::class)->execute($shop, $users['Shop Owner'], []);
 
         // foreign item id
         $this->post(route('stock-takes.counts.update', $take), [
@@ -183,8 +187,8 @@ final class StockTakeHttpTest extends TestCase
     {
         [$shop, $users, $memberships] = $this->ownerContext();
         $this->stockTakeProduct($shop);
-        $take = app(\App\Actions\Inventory\StartStockTake::class)->execute($shop, $users['Shop Owner'], []);
-        app(\App\Actions\Inventory\CancelStockTake::class)->execute($take, $users['Shop Owner']);
+        $take = app(StartStockTake::class)->execute($shop, $users['Shop Owner'], []);
+        app(CancelStockTake::class)->execute($take, $users['Shop Owner']);
 
         $item = $take->items()->first();
         $this->post(route('stock-takes.counts.update', $take), [
@@ -195,7 +199,7 @@ final class StockTakeHttpTest extends TestCase
     public function test_cancel_via_http(): void
     {
         [$shop, $users, $memberships] = $this->ownerContext();
-        $take = app(\App\Actions\Inventory\StartStockTake::class)->execute($shop, $users['Shop Owner'], []);
+        $take = app(StartStockTake::class)->execute($shop, $users['Shop Owner'], []);
 
         $this->post(route('stock-takes.cancel', $take))->assertRedirect(route('stock-takes.index'));
         $this->assertSame('cancelled', $take->fresh()->status->value);
@@ -206,7 +210,7 @@ final class StockTakeHttpTest extends TestCase
         [$shop, $users, $memberships] = $this->ownerContext();
         $product = $this->stockTakeProduct($shop, ['name' => 'ZZZ Special', 'sku' => 'ZZZ-1']);
         // ensure included by starting a take
-        app(\App\Actions\Inventory\StartStockTake::class)->execute($shop, $users['Shop Owner'], []);
+        app(StartStockTake::class)->execute($shop, $users['Shop Owner'], []);
 
         $take = StockTake::latest('id')->first();
         $response = $this->get(route('stock-takes.show', ['stockTake' => $take, 'search' => 'ZZZ']));
@@ -220,7 +224,7 @@ final class StockTakeHttpTest extends TestCase
     public function test_rendered_pages_no_raw_keys_en_and_ne(): void
     {
         [$shop, $users, $memberships] = $this->ownerContext();
-        app(\App\Actions\Inventory\StartStockTake::class)->execute($shop, $users['Shop Owner'], []);
+        app(StartStockTake::class)->execute($shop, $users['Shop Owner'], []);
         $take = StockTake::latest('id')->first();
 
         foreach (['en', 'ne'] as $locale) {
@@ -244,7 +248,7 @@ final class StockTakeHttpTest extends TestCase
     {
         [$shop, $users, $memberships] = $this->ownerContext();
         $this->stockTakeProduct($shop, ['name' => '<script>alert(1)</script>']);
-        app(\App\Actions\Inventory\StartStockTake::class)->execute($shop, $users['Shop Owner'], []);
+        app(StartStockTake::class)->execute($shop, $users['Shop Owner'], []);
         $take = StockTake::latest('id')->first();
 
         $response = $this->get(route('stock-takes.show', $take));

@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Inventory;
 use App\Actions\Inventory\CancelStockTake;
 use App\Actions\Inventory\RecordStockCount;
 use App\Actions\Inventory\StartStockTake;
+use App\Enums\StockTakeStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Inventory\StoreStockTakeRequest;
 use App\Http\Requests\Inventory\UpdateStockTakeCountsRequest;
@@ -35,7 +36,7 @@ class StockTakeController extends Controller
             ->withQueryString();
 
         $openTake = StockTake::query()
-            ->whereIn('status', [\App\Enums\StockTakeStatus::Draft->value, \App\Enums\StockTakeStatus::Counting->value])
+            ->whereIn('status', [StockTakeStatus::Draft->value, StockTakeStatus::Counting->value])
             ->latest('started_at')
             ->first();
 
