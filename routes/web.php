@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Inventory\PurchaseController;
 use App\Http\Controllers\Inventory\StockController;
+use App\Http\Controllers\Inventory\StockTakeController;
 use App\Http\Controllers\Inventory\SupplierController;
 use App\Http\Controllers\Platform\PlatformAuditController;
 use App\Http\Controllers\Platform\PlatformShopController;
@@ -117,6 +118,14 @@ Route::middleware(['auth', 'verified', 'tenant.resolve', 'shop.access'])->group(
     Route::post('/stock/adjust', [StockController::class, 'adjust'])->name('stock.adjust.store');
     Route::get('/stock/alerts', [StockController::class, 'alerts'])->name('stock.alerts');
     Route::get('/stock/history/{product}', [StockController::class, 'history'])->name('stock.history');
+
+    // Stock takes
+    Route::get('/stock-takes', [StockTakeController::class, 'index'])->name('stock-takes.index');
+    Route::get('/stock-takes/create', [StockTakeController::class, 'create'])->name('stock-takes.create');
+    Route::post('/stock-takes', [StockTakeController::class, 'store'])->name('stock-takes.store')->middleware('throttle:staff-write');
+    Route::get('/stock-takes/{stockTake}', [StockTakeController::class, 'show'])->name('stock-takes.show');
+    Route::post('/stock-takes/{stockTake}/counts', [StockTakeController::class, 'updateCounts'])->name('stock-takes.counts.update')->middleware('throttle:staff-write');
+    Route::post('/stock-takes/{stockTake}/cancel', [StockTakeController::class, 'cancel'])->name('stock-takes.cancel')->middleware('throttle:staff-write');
 
     // Suppliers
     Route::resource('suppliers', SupplierController::class)->except(['show']);

@@ -147,6 +147,14 @@ final class RoutePermissionMap
         'stock.adjust.store' => ['permissions' => ['inventory.manage']],
         'stock.history' => ['permissions' => ['products.view'], 'ability' => 'view'],
 
+        // Stock takes.
+        'stock-takes.index' => ['permissions' => ['stock.take']],
+        'stock-takes.create' => ['permissions' => ['stock.take']],
+        'stock-takes.store' => ['permissions' => ['stock.take']],
+        'stock-takes.show' => ['permissions' => ['stock.take'], 'ability' => 'view'],
+        'stock-takes.counts.update' => ['permissions' => ['stock.take'], 'ability' => 'recordCount'],
+        'stock-takes.cancel' => ['permissions' => ['stock.take'], 'ability' => 'cancel'],
+
         // Suppliers.
         'suppliers.index' => ['permissions' => ['suppliers.view']],
         'suppliers.create' => ['permissions' => ['suppliers.manage']],
