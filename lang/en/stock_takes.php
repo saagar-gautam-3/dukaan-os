@@ -70,4 +70,3 @@ return [
     'signature_checked' => 'Checked by',
     'completed_at' => 'Completed at',
 ];
-

@@ -70,4 +70,3 @@ return [
     'signature_checked' => 'जाँच गर्ने',
     'completed_at' => 'सम्पन्न भएको',
 ];
-
