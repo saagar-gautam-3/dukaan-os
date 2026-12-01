@@ -10,6 +10,7 @@ use App\Models\Shop;
 use App\Models\ShopUser;
 use App\Models\User;
 use App\Services\RbacService;
+use App\Support\NepaliNumber;
 use App\Tenancy\TenantContext;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -173,9 +174,11 @@ final class DailySummaryPageTest extends TestCase
     {
         $user = $this->memberWithRole('Shop Owner');
 
+        $requestedDate = Carbon::now('Asia/Kathmandu')->toDateString();
+
         $response = $this->actingAs($user)
             ->withSession(['current_shop_id' => $this->shop->id])
-            ->get(route('reports.daily-summary', ['date' => Carbon::now('Asia/Kathmandu')->toDateString()]));
+            ->get(route('reports.daily-summary', ['date' => $requestedDate]));
 
         $response->assertOk();
         $html = (string) $response->getContent();
@@ -183,7 +186,13 @@ final class DailySummaryPageTest extends TestCase
         $this->assertStringContainsString('dailyDateInput', $html);
         $this->assertStringContainsString('wa.me', $html);
         // Heading is a readable localized date (not ISO).
-        $this->assertMatchesRegularExpression('/\d{1,2} Nov 2026/', $html);
+        $expectedHeading = Carbon::parse($requestedDate, 'Asia/Kathmandu')
+            ->locale(app()->getLocale())
+            ->isoFormat('dddd, D MMM YYYY');
+        if (NepaliNumber::shouldDisplayDevanagari(app()->getLocale())) {
+            $expectedHeading = NepaliNumber::toDevanagari($expectedHeading);
+        }
+        $this->assertStringContainsString($expectedHeading, $html);
     }
 
     private function memberWithRole(string $role, ?Shop $shop = null): User
