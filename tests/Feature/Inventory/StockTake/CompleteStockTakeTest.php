@@ -337,4 +337,70 @@ class CompleteStockTakeTest extends TestCase
         $this->expectException(StockTakeCompletionException::class);
         app(CompleteStockTake::class)->execute($take, $user);
     }
+
+    public function test_stock_take_gain_and_loss_do_not_change_average_cost(): void
+    {
+        [$shop, $user] = $this->stockTakeShopAndUser();
+        $product = $this->stockTakeProduct($shop, ['cost_price' => '1.50']);
+        $warehouse = $this->stockTakeWarehouse($shop);
+        $this->stockTakeWarehouseBalance($shop, $warehouse, $product, '10.000');
+        // Set a non-equal average cost on the balance.
+        $balance = StockBalance::where('warehouse_id', $warehouse->id)->where('product_id', $product->id)->firstOrFail();
+        $balance->average_cost = '5.00';
+        $balance->save();
+
+        $take = TenantContext::runAs($shop, fn () => StockTake::factory()->create([
+            'shop_id' => $shop->id,
+            'status' => StockTakeStatus::Counting,
+            'started_by' => $user->id,
+            'started_at' => now(),
+        ]));
+
+        // gain item
+        TenantContext::runAs($shop, fn () => StockTakeItem::factory()->create([
+            'shop_id' => $shop->id,
+            'stock_take_id' => $take->id,
+            'product_id' => $product->id,
+            'system_qty' => '10.000',
+            'counted_qty' => '12.000',
+            'difference' => '2.000',
+            'unit_cost' => '1.50',
+        ]));
+
+        app(CompleteStockTake::class)->execute($take, $user);
+
+        $this->assertSame('5.00', (string) StockBalance::where('warehouse_id', $warehouse->id)->where('product_id', $product->id)->value('average_cost'));
+    }
+
+    public function test_stock_take_loss_does_not_change_average_cost(): void
+    {
+        [$shop, $user] = $this->stockTakeShopAndUser();
+        $product = $this->stockTakeProduct($shop, ['cost_price' => '2.00']);
+        $warehouse = $this->stockTakeWarehouse($shop);
+        $this->stockTakeWarehouseBalance($shop, $warehouse, $product, '10.000');
+        $balance = StockBalance::where('warehouse_id', $warehouse->id)->where('product_id', $product->id)->firstOrFail();
+        $balance->average_cost = '7.25';
+        $balance->save();
+
+        $take = TenantContext::runAs($shop, fn () => StockTake::factory()->create([
+            'shop_id' => $shop->id,
+            'status' => StockTakeStatus::Counting,
+            'started_by' => $user->id,
+            'started_at' => now(),
+        ]));
+
+        TenantContext::runAs($shop, fn () => StockTakeItem::factory()->create([
+            'shop_id' => $shop->id,
+            'stock_take_id' => $take->id,
+            'product_id' => $product->id,
+            'system_qty' => '10.000',
+            'counted_qty' => '8.000',
+            'difference' => '-2.000',
+            'unit_cost' => '2.00',
+        ]));
+
+        app(CompleteStockTake::class)->execute($take, $user);
+
+        $this->assertSame('7.25', (string) StockBalance::where('warehouse_id', $warehouse->id)->where('product_id', $product->id)->value('average_cost'));
+    }
 }
