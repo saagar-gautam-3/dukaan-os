@@ -6,7 +6,10 @@ namespace App\Http\Controllers\Inventory;
 
 use App\Actions\Inventory\CancelStockTake;
 use App\Actions\Inventory\RecordStockCount;
+use App\Actions\Inventory\CompleteStockTake;
 use App\Actions\Inventory\StartStockTake;
+use App\Exceptions\StockTakeCompletionException;
+use App\Services\Inventory\StockTakeVarianceService;
 use App\Enums\StockTakeStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Inventory\StoreStockTakeRequest;
@@ -172,5 +175,71 @@ class StockTakeController extends Controller
 
             return back()->with('error', __('common.error_generic'));
         }
+    }
+
+    public function variance(Request $request, StockTake $stockTake, StockTakeVarianceService $varianceService): View
+    {
+        $this->authorize('view', $stockTake);
+
+        $variance = $varianceService->handle($stockTake);
+        $warehousesCount = \App\Models\Warehouse::query()->where('shop_id', $stockTake->shop_id)->count();
+        $differencesOnly = $request->boolean('differences_only', true);
+
+        $rows = collect($variance['rows']);
+        if ($differencesOnly) {
+            $rows = $rows->filter(function (array $row): bool {
+                return $row['difference'] !== null
+                    && \App\Support\Money::compare((string) $row['difference'], '0', 3) !== 0;
+            })->values();
+        }
+
+        $page = (int) $request->input('page', 1);
+        $perPage = 50;
+        $paginatedRows = new \Illuminate\Pagination\LengthAwarePaginator(
+            $rows->forPage($page, $perPage)->values(),
+            $rows->count(),
+            $perPage,
+            $page,
+            ['path' => $request->url(), 'query' => $request->query()]
+        );
+
+        return view('stock-takes.variance', [
+            'stockTake' => $stockTake,
+            'variance' => $variance,
+            'warehousesCount' => $warehousesCount,
+            'differencesOnly' => $differencesOnly,
+            'rows' => $paginatedRows,
+        ]);
+    }
+
+    public function complete(StockTake $stockTake, CompleteStockTake $completeStockTake): RedirectResponse
+    {
+        $this->authorize('complete', $stockTake);
+
+        try {
+            $result = $completeStockTake->execute($stockTake, auth()->user());
+
+            return redirect()->route('stock-takes.variance', $stockTake)->with('status', __('stock_takes.completed_success', [
+                'adjusted' => $result['adjusted_count'],
+                'skipped' => $result['skipped_count'],
+                'gain' => format_npr($result['gain_value']),
+                'loss' => format_npr($result['loss_value']),
+            ]));
+        } catch (StockTakeCompletionException $e) {
+            return redirect()->route('stock-takes.variance', $stockTake)->with('error', $e->getMessage());
+        } catch (\\Throwable $e) {
+            report($e);
+
+            return redirect()->route('stock-takes.variance', $stockTake)->with('error', __('common.error_generic'));
+        }
+    }
+
+    public function print(StockTake $stockTake, StockTakeVarianceService $varianceService): View
+    {
+        $this->authorize('view', $stockTake);
+
+        $variance = $varianceService->handle($stockTake);
+
+        return view('stock-takes.print', compact('stockTake', 'variance'));
     }
 }

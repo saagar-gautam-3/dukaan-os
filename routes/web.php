@@ -126,6 +126,9 @@ Route::middleware(['auth', 'verified', 'tenant.resolve', 'shop.access'])->group(
     Route::get('/stock-takes/{stockTake}', [StockTakeController::class, 'show'])->name('stock-takes.show');
     Route::post('/stock-takes/{stockTake}/counts', [StockTakeController::class, 'updateCounts'])->name('stock-takes.counts.update')->middleware('throttle:staff-write');
     Route::post('/stock-takes/{stockTake}/cancel', [StockTakeController::class, 'cancel'])->name('stock-takes.cancel')->middleware('throttle:staff-write');
+    Route::get('/stock-takes/{stockTake}/variance', [StockTakeController::class, 'variance'])->name('stock-takes.variance');
+    Route::post('/stock-takes/{stockTake}/complete', [StockTakeController::class, 'complete'])->name('stock-takes.complete')->middleware('throttle:staff-write');
+    Route::get('/stock-takes/{stockTake}/print', [StockTakeController::class, 'print'])->name('stock-takes.print');
 
     // Suppliers
     Route::resource('suppliers', SupplierController::class)->except(['show']);

@@ -154,6 +154,9 @@ final class RoutePermissionMap
         'stock-takes.show' => ['permissions' => ['stock.take'], 'ability' => 'view'],
         'stock-takes.counts.update' => ['permissions' => ['stock.take'], 'ability' => 'recordCount'],
         'stock-takes.cancel' => ['permissions' => ['stock.take'], 'ability' => 'cancel'],
+        'stock-takes.variance' => ['permissions' => ['stock.take'], 'ability' => 'view'],
+        'stock-takes.complete' => ['permissions' => ['stock.take'], 'ability' => 'complete'],
+        'stock-takes.print' => ['permissions' => ['stock.take'], 'ability' => 'view'],
 
         // Suppliers.
         'suppliers.index' => ['permissions' => ['suppliers.view']],
