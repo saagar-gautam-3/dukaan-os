@@ -22,8 +22,10 @@ class StoreStockTakeRequest extends FormRequest
      */
     public function rules(): array
     {
+        $shopId = \App\Tenancy\TenantContext::has() ? \App\Tenancy\TenantContext::getShopId() : 0;
+
         return [
-            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'category_id' => ['nullable', 'integer', "exists:categories,id,shop_id,{$shopId}"],
             'note' => ['nullable', 'string', 'max:500'],
         ];
     }
