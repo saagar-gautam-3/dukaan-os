@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 declare(strict_types=1);
 
@@ -33,6 +33,7 @@ return [
     'go' => 'देखाणनैहु',
     'search' => 'खोज',
     'view' => 'हेर्नुहोस्',
+        'apply' => 'लागू गर्नुहोस्',
     'cancel' => 'रद्द गर्नुहोस्',
     'back' => 'पछाडि',
     'language' => 'भाषा',
@@ -74,3 +75,4 @@ return [
     'yes' => 'Yes',
     'no' => 'No',
 ];
+

@@ -33,6 +33,7 @@ return [
     'go' => 'Show',
     'search' => 'Search',
     'view' => 'View',
+    'apply' => 'Apply',
     'cancel' => 'Cancel',
     'back' => 'Back',
     'language' => 'Language',
