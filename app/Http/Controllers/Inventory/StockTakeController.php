@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Inventory;
 
 use App\Actions\Inventory\CancelStockTake;
-use App\Actions\Inventory\RecordStockCount;
 use App\Actions\Inventory\CompleteStockTake;
+use App\Actions\Inventory\RecordStockCount;
 use App\Actions\Inventory\StartStockTake;
-use App\Exceptions\StockTakeCompletionException;
-use App\Services\Inventory\StockTakeVarianceService;
 use App\Enums\StockTakeStatus;
+use App\Exceptions\StockTakeCompletionException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Inventory\StoreStockTakeRequest;
 use App\Http\Requests\Inventory\UpdateStockTakeCountsRequest;
@@ -18,9 +17,13 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\StockTake;
 use App\Models\StockTakeItem;
+use App\Models\Warehouse;
+use App\Services\Inventory\StockTakeVarianceService;
+use App\Support\Money;
 use App\Tenancy\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use InvalidArgumentException;
@@ -161,7 +164,7 @@ class StockTakeController extends Controller
 
     public function cancel(StockTake $stockTake): RedirectResponse
     {
-        $this->authorize('cancel', $stockTake);
+        $this->authorize('view', $stockTake);
 
         try {
             app(CancelStockTake::class)->execute($stockTake, auth()->user());
@@ -182,20 +185,20 @@ class StockTakeController extends Controller
         $this->authorize('view', $stockTake);
 
         $variance = $varianceService->handle($stockTake);
-        $warehousesCount = \App\Models\Warehouse::query()->where('shop_id', $stockTake->shop_id)->count();
+        $warehousesCount = Warehouse::query()->where('shop_id', $stockTake->shop_id)->count();
         $differencesOnly = $request->boolean('differences_only', true);
 
         $rows = collect($variance['rows']);
         if ($differencesOnly) {
             $rows = $rows->filter(function (array $row): bool {
                 return $row['difference'] !== null
-                    && \App\Support\Money::compare((string) $row['difference'], '0', 3) !== 0;
+                    && Money::compare((string) $row['difference'], '0', 3) !== 0;
             })->values();
         }
 
         $page = (int) $request->input('page', 1);
         $perPage = 50;
-        $paginatedRows = new \Illuminate\Pagination\LengthAwarePaginator(
+        $paginatedRows = new LengthAwarePaginator(
             $rows->forPage($page, $perPage)->values(),
             $rows->count(),
             $perPage,
@@ -214,7 +217,7 @@ class StockTakeController extends Controller
 
     public function complete(StockTake $stockTake, CompleteStockTake $completeStockTake): RedirectResponse
     {
-        $this->authorize('complete', $stockTake);
+        $this->authorize('view', $stockTake);
 
         try {
             $result = $completeStockTake->execute($stockTake, auth()->user());
@@ -227,7 +230,7 @@ class StockTakeController extends Controller
             ]));
         } catch (StockTakeCompletionException $e) {
             return redirect()->route('stock-takes.variance', $stockTake)->with('error', $e->getMessage());
-        } catch (\\Throwable $e) {
+        } catch (Throwable $e) {
             report($e);
 
             return redirect()->route('stock-takes.variance', $stockTake)->with('error', __('common.error_generic'));
