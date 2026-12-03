@@ -11,6 +11,7 @@ use App\Http\Requests\Reports\ProfitReportRequest;
 use App\Models\Shop;
 use App\Services\CashReportService;
 use App\Services\ProfitReportService;
+use App\Support\Money;
 use App\Support\NepaliNumber;
 use App\Tenancy\TenantContext;
 use Carbon\Carbon;
@@ -62,9 +63,23 @@ class ReportController extends Controller
 
         $summary = $this->profitService->summary($shop->id, $range);
 
+        $stockTakeKeys = ['stock_take_loss', 'stock_take_gain', 'net_profit_after_stock_take'];
+        $hasStockTakeRows = Money::compare($summary['stock_take_loss'], '0', 2) !== 0
+            || Money::compare($summary['stock_take_gain'], '0', 2) !== 0;
+        $stockTakeLabels = [
+            'stock_take_loss' => __('reports.stock_take_loss'),
+            'stock_take_gain' => __('reports.stock_take_gain'),
+            'net_profit_after_stock_take' => __('reports.net_profit_after_stock_take'),
+        ];
+
         $csv = "Metric,Value\n";
         foreach ($summary as $key => $value) {
-            $csv .= '"'.str_replace('"', '""', $key).'","'.str_replace('"', '""', (string) $value).'"'."\n";
+            if (in_array($key, $stockTakeKeys, true) && ! $hasStockTakeRows) {
+                continue;
+            }
+
+            $label = $stockTakeLabels[$key] ?? $key;
+            $csv .= '"'.str_replace('"', '""', $label).'","'.str_replace('"', '""', (string) $value).'"'."\n";
         }
 
         $filename = 'profit-report-'.$range['from']->toDateString().'-to-'.$range['to']->toDateString().'.csv';

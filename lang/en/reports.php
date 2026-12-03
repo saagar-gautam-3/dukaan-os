@@ -35,6 +35,9 @@ return [
     'apply' => 'Apply',
     'filter' => 'Filter',
     'no_stock_found' => 'No tracked stock found.',
+    'stock_take_loss' => 'Stock take loss',
+    'stock_take_gain' => 'Stock take gain',
+    'net_profit_after_stock_take' => 'Net profit after stock take',
     'profit_detail_rows' => [
         'gross_sales' => 'Gross Sales',
         'tax_collected' => 'Tax Collected',
@@ -43,6 +46,8 @@ return [
         'cogs' => 'COGS',
         'gross_profit' => 'Gross Profit',
         'operating_expenses' => 'Operating Expenses',
+        'stock_take_loss' => 'Stock take loss',
+        'stock_take_gain' => 'Stock take gain',
         'net_profit' => 'Net Profit',
     ],
 ];

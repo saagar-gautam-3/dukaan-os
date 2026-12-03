@@ -35,6 +35,9 @@ return [
     'apply' => 'लागू गर्नुहोस्',
     'filter' => 'फिल्टर',
     'no_stock_found' => 'कुनै ट्र्याक गरिएको स्टक फेला परेन।',
+    'stock_take_loss' => 'स्टक टेक घाटा',
+    'stock_take_gain' => 'स्टक टेक लाभ',
+    'net_profit_after_stock_take' => 'स्टक टेक पछिको शुद्ध नाफा',
     'profit_detail_rows' => [
         'gross_sales' => 'कुल बिक्री',
         'tax_collected' => 'संकलित कर',
@@ -43,6 +46,8 @@ return [
         'cogs' => 'बिक्री लागत',
         'gross_profit' => 'कुल नाफा',
         'operating_expenses' => 'संचालन खर्च',
+        'stock_take_loss' => 'स्टक टेक घाटा',
+        'stock_take_gain' => 'स्टक टेक लाभ',
         'net_profit' => 'शुद्ध नाफा',
     ],
 ];

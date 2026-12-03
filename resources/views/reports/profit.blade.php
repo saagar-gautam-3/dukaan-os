@@ -2,6 +2,11 @@
 
 @section('title', __('reports.profit_report'))
 
+@php
+    $showStockTakeRows = \App\Support\Money::compare($summary['stock_take_loss'], '0', 2) !== 0
+        || \App\Support\Money::compare($summary['stock_take_gain'], '0', 2) !== 0;
+@endphp
+
 @section('content')
 <div class="container-fluid py-3">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
@@ -57,7 +62,7 @@
             ['label' => __('reports.cogs'),          'value' => $summary['cogs'],          'icon' => 'box-seam',        'color' => 'secondary'],
             ['label' => __('reports.gross_profit'),  'value' => $summary['gross_profit'],  'icon' => 'graph-up',        'color' => 'success'],
             ['label' => __('reports.operating_expenses'), 'value' => $summary['total_expenses'], 'icon' => 'wallet2',  'color' => 'warning'],
-            ['label' => __('reports.net_profit'),    'value' => $summary['net_profit'],    'icon' => 'graph-up-arrow',  'color' => $summary['net_profit'] >= 0 ? 'success' : 'danger'],
+            ['label' => __('reports.net_profit'),    'value' => $summary['net_profit_after_stock_take'], 'icon' => 'graph-up-arrow', 'color' => $summary['net_profit_after_stock_take'] >= 0 ? 'success' : 'danger'],
             ['label' => __('reports.cash_received'), 'value' => $summary['cash_received'], 'icon' => 'cash-coin',       'color' => 'teal'],
             ['label' => __('reports.outstanding'),   'value' => $summary['outstanding'],   'icon' => 'hourglass-split', 'color' => 'danger'],
         ];
@@ -87,16 +92,25 @@
         <div class="table-responsive">
         <table class="table mb-0">
             <tbody>
-                @foreach([
-                    [__('reports.profit_detail_rows.gross_sales'), $summary['gross_sales'], false],
-                    [__('reports.profit_detail_rows.tax_collected'), $summary['tax_total'], false],
-                    [__('reports.profit_detail_rows.returns'), $summary['return_total'], true],
-                    [__('reports.profit_detail_rows.net_sales'), $summary['net_sales'], false],
-                    [__('reports.profit_detail_rows.cogs'), $summary['cogs'], true],
-                    [__('reports.profit_detail_rows.gross_profit'), $summary['gross_profit'], false],
-                    [__('reports.profit_detail_rows.operating_expenses'), $summary['total_expenses'], true],
-                    [__('reports.profit_detail_rows.net_profit'), $summary['net_profit'], false],
-                ] as [$label, $val, $isParen])
+                @php
+                    $detailRows = [
+                        [__('reports.profit_detail_rows.gross_sales'), $summary['gross_sales'], false],
+                        [__('reports.profit_detail_rows.tax_collected'), $summary['tax_total'], false],
+                        [__('reports.profit_detail_rows.returns'), $summary['return_total'], true],
+                        [__('reports.profit_detail_rows.net_sales'), $summary['net_sales'], false],
+                        [__('reports.profit_detail_rows.cogs'), $summary['cogs'], true],
+                        [__('reports.profit_detail_rows.gross_profit'), $summary['gross_profit'], false],
+                        [__('reports.profit_detail_rows.operating_expenses'), $summary['total_expenses'], true],
+                    ];
+
+                    if ($showStockTakeRows) {
+                        $detailRows[] = [__('reports.profit_detail_rows.stock_take_loss'), $summary['stock_take_loss'], true];
+                        $detailRows[] = [__('reports.profit_detail_rows.stock_take_gain'), $summary['stock_take_gain'], false];
+                    }
+
+                    $detailRows[] = [__('reports.profit_detail_rows.net_profit'), $summary['net_profit_after_stock_take'], false];
+                @endphp
+                @foreach($detailRows as [$label, $val, $isParen])
                 <tr>
                     <td class="text-muted">{{ $label }}</td>
                     <td class="text-end fw-semibold">
