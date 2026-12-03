@@ -34,6 +34,8 @@ final class CustomerStatementTest extends TestCase
     {
         parent::setUp();
 
+        Carbon::setTestNow(Carbon::parse('2026-12-15 12:00:00', 'Asia/Kathmandu'));
+
         $this->shop = Shop::factory()->create([
             'timezone' => 'Asia/Kathmandu',
             'settings' => ['allow_negative_stock' => false],

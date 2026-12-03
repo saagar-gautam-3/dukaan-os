@@ -10,6 +10,7 @@ use App\Models\Customer;
 use App\Models\CustomerLedgerEntry;
 use App\Models\Shop;
 use App\Services\Udhar\CustomerStatementService;
+use App\Support\Money;
 use App\Tenancy\TenantContext;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,6 +28,8 @@ final class CustomerStatementServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        Carbon::setTestNow(Carbon::parse('2026-12-15 12:00:00', 'Asia/Kathmandu'));
 
         $this->shop = Shop::factory()->create([
             'timezone' => 'Asia/Kathmandu',
@@ -167,6 +170,112 @@ final class CustomerStatementServiceTest extends TestCase
         $this->assertSame('0.00', $result['closing_balance']);
     }
 
+    public function test_customer_with_no_ledger_entries_returns_zero_totals_and_no_rows(): void
+    {
+        $result = app(CustomerStatementService::class)->generate($this->customer, '2026-12-10', '2026-12-10');
+
+        $this->assertSame('0.00', $result['opening_balance']);
+        $this->assertSame('0.00', $result['period_debit']);
+        $this->assertSame('0.00', $result['period_credit']);
+        $this->assertSame('0.00', $result['closing_balance']);
+        $this->assertSame(0, $result['row_count']);
+        $this->assertSame([], $result['rows']);
+    }
+
+    public function test_entries_for_another_customer_in_the_same_shop_are_excluded(): void
+    {
+        $otherCustomer = Customer::factory()->create(['shop_id' => $this->shop->id]);
+
+        $this->entryAtLocal('2026-12-10 09:00:00', debit: '30.00');
+        $this->entryAtLocal('2026-12-10 10:00:00', debit: '777.00', customer: $otherCustomer);
+        $this->entryAtLocal('2026-12-10 11:00:00', credit: '10.00');
+        $this->entryAtLocal('2026-12-10 12:00:00', credit: '200.00', customer: $otherCustomer);
+        $this->entryAtLocal('2026-12-10 13:00:00', debit: '5.00');
+
+        $result = app(CustomerStatementService::class)->generate($this->customer, '2026-12-10', '2026-12-10');
+
+        $this->assertSame(3, $result['row_count']);
+        $this->assertSame(['30.00', '20.00', '25.00'], array_column($result['rows'], 'balance'));
+        $this->assertSame('35.00', $result['period_debit']);
+        $this->assertSame('10.00', $result['period_credit']);
+        $this->assertSame('25.00', $result['closing_balance']);
+
+        $allAmounts = array_merge(
+            array_column($result['rows'], 'debit'),
+            array_column($result['rows'], 'credit'),
+            array_column($result['rows'], 'balance'),
+        );
+        $this->assertNotContains('777.00', $allAmounts);
+        $this->assertNotContains('200.00', $allAmounts);
+    }
+
+    public function test_all_customer_entry_types_keep_running_balance_and_reconcile(): void
+    {
+        $this->entryAtLocal('2026-12-10 09:00:00', debit: '100.00', type: LedgerEntryType::SaleDebit);
+        $this->entryAtLocal('2026-12-10 10:00:00', credit: '30.00', type: LedgerEntryType::PaymentCredit);
+        $this->entryAtLocal('2026-12-10 11:00:00', credit: '10.00', type: LedgerEntryType::ReturnCredit);
+        $this->entryAtLocal('2026-12-10 12:00:00', credit: '20.00', type: LedgerEntryType::AdvanceCredit);
+        $this->entryAtLocal('2026-12-10 13:00:00', debit: '5.00', type: LedgerEntryType::ManualDebit);
+        $this->entryAtLocal('2026-12-10 14:00:00', credit: '2.00', type: LedgerEntryType::ManualCredit);
+
+        $result = app(CustomerStatementService::class)->generate($this->customer, '2026-12-10', '2026-12-10');
+
+        $this->assertSame(
+            ['100.00', '70.00', '60.00', '40.00', '45.00', '43.00'],
+            array_column($result['rows'], 'balance'),
+        );
+        $this->assertSame([
+            'udhar.statement_type_sale_debit',
+            'udhar.statement_type_payment_credit',
+            'udhar.statement_type_return_credit',
+            'udhar.statement_type_advance_credit',
+            'udhar.statement_type_manual_debit',
+            'udhar.statement_type_manual_credit',
+        ], array_column($result['rows'], 'type_key'));
+        $this->assertSame('105.00', $result['period_debit']);
+        $this->assertSame('62.00', $result['period_credit']);
+        $this->assertSame('43.00', $result['closing_balance']);
+
+        $expectedClosing = Money::add(
+            $result['opening_balance'],
+            Money::subtract($result['period_debit'], $result['period_credit'], 2),
+            2,
+        );
+        $this->assertSame(0, Money::compare($expectedClosing, $result['closing_balance'], 2));
+    }
+
+    public function test_range_boundaries_include_exact_midnight_and_last_second_in_shop_timezone(): void
+    {
+        $this->entryAtLocal('2026-12-09 23:59:59', debit: '1.00');
+        $this->entryAtLocal('2026-12-10 00:00:00', debit: '2.00');
+        $this->entryAtLocal('2026-12-10 23:59:59', credit: '1.00');
+        $this->entryAtLocal('2026-12-11 00:00:00', debit: '999.00');
+
+        $result = app(CustomerStatementService::class)->generate($this->customer, '2026-12-10', '2026-12-10');
+
+        $this->assertSame('1.00', $result['opening_balance']);
+        $this->assertSame(2, $result['row_count']);
+        $this->assertSame(['2026-12-10 00:00', '2026-12-10 23:59'], array_column($result['rows'], 'date'));
+        $this->assertSame('2.00', $result['period_debit']);
+        $this->assertSame('1.00', $result['period_credit']);
+        $this->assertSame('2.00', $result['closing_balance']);
+    }
+
+    public function test_decimal_amounts_are_exact(): void
+    {
+        $this->entryAtLocal('2026-12-10 09:00:00', debit: '0.10');
+        $this->entryAtLocal('2026-12-10 10:00:00', debit: '0.20');
+        $this->entryAtLocal('2026-12-10 11:00:00', debit: '1234.56');
+        $this->entryAtLocal('2026-12-10 12:00:00', credit: '0.07');
+
+        $result = app(CustomerStatementService::class)->generate($this->customer, '2026-12-10', '2026-12-10');
+
+        $this->assertSame(['0.10', '0.30', '1234.86', '1234.79'], array_column($result['rows'], 'balance'));
+        $this->assertSame('1234.86', $result['period_debit']);
+        $this->assertSame('0.07', $result['period_credit']);
+        $this->assertSame('1234.79', $result['closing_balance']);
+    }
+
     private function entryAtLocal(
         string $localDateTime,
         string $debit = '0.00',
@@ -177,7 +286,7 @@ final class CustomerStatementServiceTest extends TestCase
         ?string $notes = null,
         ?Customer $customer = null,
     ): CustomerLedgerEntry {
-        $createdAt = Carbon::parse($localDateTime, 'Asia/Kathmandu')->utc();
+        $createdAt = Carbon::parse($localDateTime, $this->shop->timezone)->utc();
 
         $entry = new CustomerLedgerEntry([
             'customer_id' => ($customer ?? $this->customer)->id,
