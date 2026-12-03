@@ -113,10 +113,26 @@ class ProfitReportService
         );
         $totalExpenses = (string) ($expenseData->total_expenses ?? '0');
 
-        // 7. Net profit
-        $netProfit = Money::subtract($grossProfit, $totalExpenses, 2);
+        // 7. Stock take adjustments (completed takes only, by completed_at in report range)
+        $stockTakeData = DB::selectOne(
+            "SELECT COALESCE(SUM(total_loss_value), 0) AS stock_take_loss,
+                    COALESCE(SUM(total_gain_value), 0) AS stock_take_gain
+             FROM stock_takes
+             WHERE shop_id = ?
+               AND status = 'completed'
+               AND completed_at >= ?
+               AND completed_at < ?",
+            [$shopId, $from->toDateTimeString(), $to->toDateTimeString()]
+        );
+        $stockTakeLoss = (string) ($stockTakeData->stock_take_loss ?? '0');
+        $stockTakeGain = (string) ($stockTakeData->stock_take_gain ?? '0');
 
-        // 8. Cash received = verified cash/bank/QR payments in period
+        // 8. Net profit = gross profit − operating expenses, then adjusted for stock takes.
+        $netProfit = Money::subtract($grossProfit, $totalExpenses, 2);
+        $netProfitAfterStockTake = Money::subtract($netProfit, $stockTakeLoss, 2);
+        $netProfitAfterStockTake = Money::add($netProfitAfterStockTake, $stockTakeGain, 2);
+
+        // 9. Cash received = verified cash/bank/QR payments in period
         //    QR pending/failed do NOT count (rule: only verified)
         $cashReceivedData = DB::selectOne(
             'SELECT COALESCE(SUM(amount), 0) AS cash_received
@@ -129,7 +145,7 @@ class ProfitReportService
         );
         $cashReceived = (string) ($cashReceivedData->cash_received ?? '0');
 
-        // 9. Outstanding (from ledger) — point-in-time, not date-bounded
+        // 10. Outstanding (from ledger) — point-in-time, not date-bounded
         $outstandingData = DB::selectOne(
             'SELECT COALESCE(SUM(debit) - SUM(credit), 0) AS outstanding
              FROM customer_ledger_entries
@@ -146,7 +162,10 @@ class ProfitReportService
             'cogs' => Money::round($netCogs, 2),
             'gross_profit' => Money::round($grossProfit, 2),
             'total_expenses' => Money::round($totalExpenses, 2),
+            'stock_take_loss' => Money::round($stockTakeLoss, 2),
+            'stock_take_gain' => Money::round($stockTakeGain, 2),
             'net_profit' => Money::round($netProfit, 2),
+            'net_profit_after_stock_take' => Money::round($netProfitAfterStockTake, 2),
             'cash_received' => Money::round($cashReceived, 2),
             'outstanding' => Money::round($outstanding, 2),
             'sale_count' => $saleCount,
