@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Udhar;
 
 use App\Enums\LedgerEntryType;
+use App\Models\AuditLog;
 use App\Models\Customer;
 use App\Models\CustomerLedgerEntry;
 use App\Models\Permission;
@@ -16,6 +17,7 @@ use App\Services\RbacService;
 use App\Tenancy\TenantContext;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 final class CustomerStatementTest extends TestCase
@@ -100,6 +102,118 @@ final class CustomerStatementTest extends TestCase
         $response->assertSee('value="2026-12-10"', false);
     }
 
+    public function test_statement_print_is_a4_and_shows_the_full_ledger(): void
+    {
+        $this->entryAtLocal(
+            '2026-12-10 09:00:00',
+            debit: '50.00',
+            type: LedgerEntryType::SaleDebit,
+            referenceType: 'sale',
+            referenceId: 1,
+        );
+        $this->entryAtLocal(
+            '2026-12-10 10:00:00',
+            credit: '20.00',
+            type: LedgerEntryType::PaymentCredit,
+        );
+
+        $response = $this->actingAs($this->user)
+            ->withSession(['current_shop_id' => $this->shop->id])
+            ->get(route('customers.statement.print', [
+                'customer' => $this->customer,
+                'from' => '2026-12-10',
+                'to' => '2026-12-10',
+            ]));
+
+        $response->assertOk();
+        $response->assertSee('size: A4', false);
+        $response->assertSee('margin: 12mm', false);
+        $response->assertSee($this->customer->name);
+        $response->assertSee(__('udhar.statement_type_sale_debit'));
+        $response->assertSee('sale #1');
+        $response->assertSee(format_npr('50.00'));
+        $response->assertSee(format_npr('20.00'));
+        $response->assertSee(format_npr('30.00'));
+    }
+
+    public function test_statement_csv_streams_bom_rows_totals_and_audits_the_export(): void
+    {
+        $this->entryAtLocal(
+            '2026-12-10 09:00:00',
+            debit: '100.00',
+            type: LedgerEntryType::SaleDebit,
+            referenceType: 'sale',
+            referenceId: 1,
+        );
+        $this->entryAtLocal(
+            '2026-12-10 10:00:00',
+            credit: '20.00',
+            type: LedgerEntryType::PaymentCredit,
+        );
+
+        $response = $this->actingAs($this->user)
+            ->withSession(['current_shop_id' => $this->shop->id])
+            ->get(route('customers.statement.csv', [
+                'customer' => $this->customer,
+                'from' => '2026-12-10',
+                'to' => '2026-12-10',
+            ]));
+
+        $response->assertOk();
+        $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
+        $response->assertDownload('customer-statement-'.$this->customer->id.'-2026-12-10-to-2026-12-10.csv');
+
+        $content = $response->streamedContent();
+
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $content);
+        $this->assertStringContainsString(__('udhar.statement_opening_balance'), $content);
+        $this->assertStringContainsString(__('udhar.statement_type_sale_debit'), $content);
+        $this->assertStringContainsString('sale #1', $content);
+        $this->assertStringContainsString('100.00', $content);
+        $this->assertStringContainsString('80.00', $content);
+
+        $audit = AuditLog::query()
+            ->where('event', 'customer_statement_exported')
+            ->where('auditable_id', $this->customer->id)
+            ->firstOrFail();
+
+        $auditValues = json_encode($audit->new_values, JSON_UNESCAPED_UNICODE);
+
+        $this->assertStringNotContainsString($this->customer->name, $auditValues);
+        $this->assertStringNotContainsString($this->customer->phone, $auditValues);
+        $this->assertStringNotContainsString('100.00', $auditValues);
+    }
+
+    public function test_statement_csv_neutralizes_formula_cells_and_is_throttled(): void
+    {
+        $this->entryAtLocal(
+            '2026-12-10 09:00:00',
+            debit: '10.00',
+            referenceType: '+cmd',
+            referenceId: 7,
+            notes: '=HYPERLINK("https://example.test")',
+        );
+
+        $response = $this->actingAs($this->user)
+            ->withSession(['current_shop_id' => $this->shop->id])
+            ->get(route('customers.statement.csv', [
+                'customer' => $this->customer,
+                'from' => '2026-12-10',
+                'to' => '2026-12-10',
+            ]));
+
+        $content = $response->streamedContent();
+
+        $this->assertStringContainsString("'=HYPERLINK", $content);
+        $this->assertStringContainsString("'+cmd #7", $content);
+
+        $route = collect(Route::getRoutes())
+            ->first(fn ($route): bool => $route->getName() === 'customers.statement.csv');
+
+        $this->assertNotNull($route);
+        $this->assertContains('throttle:30,1', $route->gatherMiddleware());
+    }
+
     public function test_statement_requires_ledger_view_permission(): void
     {
         $role = Role::factory()->create([
@@ -114,10 +228,12 @@ final class CustomerStatementTest extends TestCase
             'status' => 'active',
         ]);
 
-        $this->actingAs($user)
-            ->withSession(['current_shop_id' => $this->shop->id])
-            ->get(route('customers.statement', $this->customer))
-            ->assertForbidden();
+        foreach (['customers.statement', 'customers.statement.print', 'customers.statement.csv'] as $routeName) {
+            $this->actingAs($user)
+                ->withSession(['current_shop_id' => $this->shop->id])
+                ->get(route($routeName, $this->customer))
+                ->assertForbidden();
+        }
     }
 
     public function test_statement_allows_either_udhar_view_or_customers_view(): void
@@ -137,10 +253,12 @@ final class CustomerStatementTest extends TestCase
                 'status' => 'active',
             ]);
 
-            $this->actingAs($user)
-                ->withSession(['current_shop_id' => $this->shop->id])
-                ->get(route('customers.statement', $this->customer))
-                ->assertOk();
+            foreach (['customers.statement', 'customers.statement.print', 'customers.statement.csv'] as $routeName) {
+                $this->actingAs($user)
+                    ->withSession(['current_shop_id' => $this->shop->id])
+                    ->get(route($routeName, $this->customer))
+                    ->assertOk();
+            }
         }
     }
 
@@ -152,10 +270,12 @@ final class CustomerStatementTest extends TestCase
             fn (): Customer => Customer::factory()->create(['shop_id' => $otherShop->id]),
         );
 
-        $this->actingAs($this->user)
-            ->withSession(['current_shop_id' => $this->shop->id])
-            ->get(route('customers.statement', $foreignCustomer))
-            ->assertNotFound();
+        foreach (['customers.statement', 'customers.statement.print', 'customers.statement.csv'] as $routeName) {
+            $this->actingAs($this->user)
+                ->withSession(['current_shop_id' => $this->shop->id])
+                ->get(route($routeName, $foreignCustomer))
+                ->assertNotFound();
+        }
     }
 
     public function test_statement_validates_the_date_order(): void

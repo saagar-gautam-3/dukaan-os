@@ -70,6 +70,8 @@ final class RoutePermissionMap
         'customers.update' => ['permissions' => ['customers.manage'], 'ability' => 'update'],
         'customers.destroy' => ['permissions' => ['customers.manage'], 'ability' => 'delete'],
         'customers.statement' => ['permissions' => ['udhar.view', 'customers.view']],
+        'customers.statement.print' => ['permissions' => ['udhar.view', 'customers.view']],
+        'customers.statement.csv' => ['permissions' => ['udhar.view', 'customers.view']],
 
         // Expense categories and expenses.
         'expense-categories.index' => ['permissions' => ['expenses.view']],

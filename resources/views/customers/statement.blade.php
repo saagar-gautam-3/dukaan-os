@@ -19,6 +19,14 @@
                 </small>
             </div>
         </div>
+        <div class="action-row d-flex flex-wrap gap-2">
+            <a href="{{ route('customers.statement.print', ['customer' => $customer, 'from' => $from_date, 'to' => $to_date]) }}" target="_blank" rel="noopener" class="btn btn-outline-primary">
+                <i class="bi bi-printer me-1"></i> {{ __('udhar.statement_print') }}
+            </a>
+            <a href="{{ route('customers.statement.csv', ['customer' => $customer, 'from' => $from_date, 'to' => $to_date]) }}" class="btn btn-outline-success">
+                <i class="bi bi-download me-1"></i> {{ __('udhar.statement_download_csv') }}
+            </a>
+        </div>
     </div>
 
     <div class="card border-0 shadow-sm mb-4">

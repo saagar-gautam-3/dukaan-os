@@ -169,6 +169,8 @@ Route::middleware(['auth', 'verified', 'tenant.resolve', 'shop.access'])->group(
     // Customers
     Route::resource('customers', CustomerController::class);
     Route::get('/customers/{customer}/statement', [CustomerStatementController::class, 'show'])->name('customers.statement');
+    Route::get('/customers/{customer}/statement/print', [CustomerStatementController::class, 'print'])->name('customers.statement.print');
+    Route::get('/customers/{customer}/statement/csv', [CustomerStatementController::class, 'csv'])->name('customers.statement.csv')->middleware('throttle:30,1');
 
     // Udhar Khata (Customer Ledger)
     Route::prefix('udhar')->group(function () {
