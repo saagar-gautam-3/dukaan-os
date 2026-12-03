@@ -28,6 +28,7 @@ class RbacService
         'products.manage' => 'Add, edit, or remove products',
         'inventory.view' => 'View stock balances',
         'inventory.manage' => 'Adjust stock and manage inventory movements',
+        'stock.take' => 'Perform stock takes',
         'sales.view' => 'View sales and invoices',
         'sales.create' => 'Create POS sales and bills',
         'sales.cancel' => 'Cancel or refund sales',
@@ -89,7 +90,7 @@ class RbacService
                 'Shop Owner' => array_keys(self::PERMISSIONS),
                 'Manager' => [
                     'users.view', 'products.view', 'products.manage',
-                    'inventory.view', 'inventory.manage', 'sales.view',
+                    'inventory.view', 'inventory.manage', 'stock.take', 'sales.view',
                     'sales.create', 'sales.cancel', 'sales.return', 'purchases.view',
                     'purchases.manage', 'purchases.return', 'customers.view', 'customers.manage',
                     'udhar.view', 'udhar.collect', 'udhar.remind',
@@ -105,7 +106,7 @@ class RbacService
                 ],
                 'Inventory Staff' => [
                     'products.view', 'products.manage',
-                    'inventory.view', 'inventory.manage',
+                    'inventory.view', 'inventory.manage', 'stock.take',
                     'suppliers.view', 'purchases.view', 'purchases.manage',
                 ],
                 'Accountant' => [

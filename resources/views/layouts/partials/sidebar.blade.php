@@ -73,6 +73,13 @@
         </a>
         @endCanRoute
 
+        @canRoute('stock-takes.index')
+        <a href="{{ route('stock-takes.index') }}" class="nav-link {{ request()->routeIs('stock-takes.*') ? 'active' : '' }}">
+            <i class="bi bi-clipboard-check"></i>
+            <span>{{ __('common.nav.stock_takes') }}</span>
+        </a>
+        @endCanRoute
+
         @canRoute('purchases.index')
         <a href="{{ route('purchases.index') }}" class="nav-link {{ request()->routeIs('purchases.*') ? 'active' : '' }}">
             <i class="bi bi-cart-check"></i>

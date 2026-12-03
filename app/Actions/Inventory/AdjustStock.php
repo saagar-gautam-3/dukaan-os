@@ -24,19 +24,22 @@ class AdjustStock
      * Perform stock adjustments atomically with row-locking and negative stock validation.
      *
      * @param  array<int, array{product_id: int, type: string, quantity: string|int, unit_cost?: string|int|null}>  $items
+     * @param  class-string|null  $referenceType
      * @return array{adjustment: StockAdjustment, movements: array<int, StockMovement>}
      */
     public function execute(
         Warehouse $warehouse,
         array $items,
         string $reason,
-        ?int $userId = null
+        ?int $userId = null,
+        ?string $referenceType = null,
+        ?int $referenceId = null
     ): array {
         if (empty($items)) {
             throw new InvalidArgumentException(__('errors.stock_adjustment_items_required'));
         }
 
-        return DB::transaction(function () use ($warehouse, $items, $reason, $userId) {
+        return DB::transaction(function () use ($warehouse, $items, $reason, $userId, $referenceType, $referenceId) {
             $shop = $warehouse->shop ?? (TenantContext::has() ? TenantContext::currentShop() : null);
             $allowNegativeStock = (bool) ($shop?->settings['allow_negative_stock'] ?? false);
 
@@ -122,8 +125,8 @@ class AdjustStock
                 $movement->movement_type = $movementType;
                 $movement->quantity = $signedQuantity;
                 $movement->unit_cost = Money::round($unitCost, 2);
-                $movement->reference_type = StockAdjustment::class;
-                $movement->reference_id = $adjustment->id;
+                $movement->reference_type = $referenceType ?? StockAdjustment::class;
+                $movement->reference_id = $referenceId ?? $adjustment->id;
                 $movement->notes = "Adjustment #{$adjustmentNo}: {$reason}";
                 $movement->created_by = $userId ?? auth()->id();
                 $movement->save();
