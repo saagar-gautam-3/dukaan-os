@@ -97,4 +97,5 @@ return [
     'statement_type_manual_credit' => 'Manual Credit',
     'statement_type_unknown' => 'Other',
     'statement_totals_mismatch' => 'Customer statement totals do not reconcile.',
+    'statement_range_too_long' => 'The statement period cannot be longer than 366 days.',
 ];

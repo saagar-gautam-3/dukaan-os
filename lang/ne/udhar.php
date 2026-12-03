@@ -97,4 +97,5 @@ return [
     'statement_type_manual_credit' => 'म्यानुअल क्रेडिट',
     'statement_type_unknown' => 'अन्य',
     'statement_totals_mismatch' => 'ग्राहक खाता विवरणको जोड मिलेन।',
+    'statement_range_too_long' => 'विवरण अवधि ३६६ दिनभन्दा लामो हुन सक्दैन।',
 ];
