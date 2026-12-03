@@ -121,7 +121,7 @@ class ProfitReportService
              WHERE shop_id = ?
                AND status = 'completed'
                AND completed_at >= ?
-               AND completed_at < ?",
+               AND completed_at <= ?",
             [$shopId, $from->toDateTimeString(), $to->toDateTimeString()]
         );
         $stockTakeLoss = (string) ($stockTakeData->stock_take_loss ?? '0');
