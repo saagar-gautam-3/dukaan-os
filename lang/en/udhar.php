@@ -96,4 +96,5 @@ return [
     'statement_type_manual_debit' => 'Manual Debit',
     'statement_type_manual_credit' => 'Manual Credit',
     'statement_type_unknown' => 'Other',
+    'statement_totals_mismatch' => 'Customer statement totals do not reconcile.',
 ];

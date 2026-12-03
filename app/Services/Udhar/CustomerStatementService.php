@@ -136,7 +136,7 @@ final class CustomerStatementService
         $expectedClosing = Money::add($openingBalance, Money::subtract($periodDebit, $periodCredit, 2), 2);
 
         if (Money::compare($expectedClosing, $runningBalance, 2) !== 0) {
-            throw new LogicException('Customer statement totals do not reconcile.');
+            throw new LogicException(__('udhar.statement_totals_mismatch'));
         }
 
         return [
