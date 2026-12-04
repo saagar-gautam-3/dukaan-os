@@ -16,6 +16,11 @@
             </div>
         </div>
         <div class="action-row d-flex gap-2">
+            @canRoute('customers.statement', $customer)
+            <a href="{{ route('customers.statement', $customer) }}" class="btn btn-outline-primary">
+                <i class="bi bi-file-earmark-text me-1"></i> {{ __('udhar.statement') }}
+            </a>
+            @endCanRoute
             @canRoute('udhar.collect', $customer)
             <a href="{{ route('udhar.collect', $customer) }}" class="btn btn-success">
                 <i class="bi bi-cash-stack me-1"></i> {{ __('udhar.collect_payment') }}

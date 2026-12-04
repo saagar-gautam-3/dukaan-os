@@ -30,6 +30,7 @@ use App\Http\Controllers\Sales\SaleController;
 use App\Http\Controllers\Shop\ShopPickerController;
 use App\Http\Controllers\Shop\ShopSettingsController;
 use App\Http\Controllers\Staff\StaffController;
+use App\Http\Controllers\Udhar\CustomerStatementController;
 use App\Http\Controllers\Udhar\UdharController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -167,6 +168,9 @@ Route::middleware(['auth', 'verified', 'tenant.resolve', 'shop.access'])->group(
 
     // Customers
     Route::resource('customers', CustomerController::class);
+    Route::get('/customers/{customer}/statement', [CustomerStatementController::class, 'show'])->name('customers.statement');
+    Route::get('/customers/{customer}/statement/print', [CustomerStatementController::class, 'print'])->name('customers.statement.print');
+    Route::get('/customers/{customer}/statement/csv', [CustomerStatementController::class, 'csv'])->name('customers.statement.csv')->middleware('throttle:30,1');
 
     // Udhar Khata (Customer Ledger)
     Route::prefix('udhar')->group(function () {
