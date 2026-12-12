@@ -58,6 +58,7 @@ return [
     'status' => 'Status',
     'action' => 'Action',
     'payment_cash' => 'Cash',
+    'payment_qr' => 'QR / eSewa / Khalti',
     'nepal_timezone_label' => 'Asia/Kathmandu (Nepal time, UTC+5:45)',
     'utc_timezone_label' => 'Coordinated Universal Time (UTC)',
     'staff' => 'Staff',

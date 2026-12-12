@@ -58,6 +58,7 @@ return [
     'status' => 'अवस्था',
     'action' => 'कार्य',
     'payment_cash' => 'नगद',
+    'payment_qr' => 'QR / eSewa / Khalti',
     'nepal_timezone_label' => 'नेपाल समय (UTC+५:४५)',
     'utc_timezone_label' => 'समन्वित विश्व समय (UTC)',
     'staff' => 'कर्मचारी',

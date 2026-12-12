@@ -209,7 +209,7 @@
         <div class="divider"></div>
         <div>
             @foreach($sale->paymentAllocations as $alloc)
-                <div>{{ __('sales.paid_via') }} {{ strtoupper($alloc->payment->method instanceof \BackedEnum ? $alloc->payment->method->value : (string) $alloc->payment->method) }}: @npr($alloc->amount)</div>
+                <div>{{ __('sales.paid_via') }} {{ $alloc->payment->method->label() }}: @npr($alloc->amount)</div>
             @endforeach
         </div>
         @endif
@@ -220,8 +220,8 @@
             @if(is_string($footer) && $footer !== '')
                 <div class="mb-1">{!! nl2br(e($footer)) !!}</div>
             @endif
-            <div>धन्यवाद! फेरि आउनुहोस्।</div>
-            <div style="font-size: 10px; color: #555;">Dukaan OS POS</div>
+            <div>{{ __('ui.thank_you_business') }}</div>
+            <div style="font-size: 10px; color: #555;">{{ __('ui.receipt_app') }}</div>
         </div>
     </div>
 </body>

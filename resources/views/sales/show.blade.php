@@ -139,8 +139,8 @@
                             @foreach($sale->paymentAllocations as $alloc)
                             <tr>
                                 <td>
-                                    <span class="badge bg-light text-dark border text-uppercase">
-                                        {{ $alloc->payment->method instanceof \BackedEnum ? $alloc->payment->method->value : $alloc->payment->method }}
+                                    <span class="badge bg-light text-dark border">
+                                        {{ $alloc->payment->method->label() }}
                                     </span>
                                 </td>
                                 <td class="text-muted small">

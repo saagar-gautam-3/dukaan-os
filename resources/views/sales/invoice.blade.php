@@ -181,7 +181,7 @@
                     <div class="text-uppercase text-muted small fw-bold mb-1">{{ __('sales.payment') }}:</div>
                     @foreach($sale->paymentAllocations as $alloc)
                         <div class="small text-muted">
-                            <span class="text-uppercase fw-semibold">{{ $alloc->payment->method instanceof \BackedEnum ? $alloc->payment->method->value : $alloc->payment->method }}:</span>
+                            <span class="fw-semibold">{{ $alloc->payment->method->label() }}:</span>
                             @npr($alloc->amount)
                             @if($alloc->payment->reference_number)
                                 ({{ __('ui.reference_label', ['reference' => $alloc->payment->reference_number]) }})

@@ -7,6 +7,7 @@ namespace Tests\Feature\Sales;
 use App\Actions\Inventory\ReceiveStock;
 use App\Actions\Sales\CreateSale;
 use App\Actions\Sales\PostSale;
+use App\Enums\PaymentMethod;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\CustomerLedgerEntry;
@@ -298,6 +299,79 @@ class CustomerAndPosTest extends TestCase
         $resThermal->assertSee('धन्यवाद');
         $resThermal->assertSee('/build/assets/print-');
         $resThermal->assertDontSee('fonts.googleapis.com');
+    }
+
+    public function test_payment_method_enum_labels_are_translated(): void
+    {
+        $expected = [
+            'en' => ['Cash', 'Bank Transfer', 'QR / eSewa / Khalti'],
+            'ne' => ['नगद', 'बैंक ट्रान्सफर', 'QR / eSewa / Khalti'],
+        ];
+
+        foreach ($expected as $locale => $labels) {
+            app()->setLocale($locale);
+
+            $this->assertSame($labels, [
+                PaymentMethod::Cash->label(),
+                PaymentMethod::Bank->label(),
+                PaymentMethod::Qr->label(),
+            ]);
+        }
+    }
+
+    public function test_payment_method_labels_are_localized_on_sales_views(): void
+    {
+        $product = Product::factory()->create([
+            'shop_id' => $this->shop->id,
+            'category_id' => $this->category->id,
+            'unit_id' => $this->unit->id,
+            'name' => 'Juice',
+            'selling_price' => '120.00',
+            'track_stock' => false,
+        ]);
+
+        $labels = [
+            'cash' => 'ui.payment_cash',
+            'bank' => 'ui.bank_transfer',
+            'qr' => 'ui.payment_qr',
+        ];
+
+        $sales = [];
+        foreach (array_keys($labels) as $method) {
+            $sale = app(CreateSale::class)->handle([
+                'warehouse_id' => $this->warehouse->id,
+                'items' => [[
+                    'product_id' => $product->id,
+                    'quantity' => '1.000',
+                    'unit_price' => '120.00',
+                ]],
+            ]);
+
+            $sales[$method] = app(PostSale::class)->handle($sale, $this->cashier->id, [
+                'payment_method' => $method,
+                'payment_amount' => '120.00',
+            ]);
+        }
+
+        foreach (['en', 'ne'] as $locale) {
+            $this->cashier->forceFill(['locale' => $locale])->save();
+            app()->setLocale($locale);
+
+            foreach ($sales as $method => $posted) {
+                $label = __($labels[$method]);
+
+                foreach (["/sales/{$posted->id}/invoice", "/sales/{$posted->id}/thermal", "/sales/{$posted->id}"] as $url) {
+                    $response = $this->actingAs($this->cashier)->withSession(['current_shop_id' => $this->shop->id])->get($url);
+                    $response->assertOk();
+                    $response->assertSee($label);
+                }
+
+                foreach (["/sales/{$posted->id}/invoice", "/sales/{$posted->id}/thermal"] as $url) {
+                    $response = $this->actingAs($this->cashier)->withSession(['current_shop_id' => $this->shop->id])->get($url);
+                    $response->assertDontSee($method);
+                }
+            }
+        }
     }
 
     public function test_customer_crud_flow(): void
