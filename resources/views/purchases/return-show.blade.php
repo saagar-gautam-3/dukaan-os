@@ -38,7 +38,7 @@
                 <h4 class="text-uppercase fw-bold text-secondary mb-1">{{ __('purchases.return_title') }}</h4>
                 <div class="fw-bold fs-6 text-dark">{{ $purchaseReturn->return_no }}</div>
                 <div class="text-muted small">{{ __('purchases.purchase_no') }}: {{ $purchase->purchase_no }}</div>
-                <div class="text-muted small">{{ __('purchases.return_date') ?? 'Date' }}: {{ $purchaseReturn->processed_at?->format('Y-m-d') }}</div>
+                <div class="text-muted small">{{ __('purchases.return_date') ?? 'Date' }}: {{ format_shop_datetime($purchaseReturn->processed_at, $purchase->shop->timezone, 'Y-m-d') }}</div>
             </div>
         </div>
 

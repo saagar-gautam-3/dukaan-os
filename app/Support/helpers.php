@@ -37,6 +37,20 @@ if (! function_exists('bs_date')) {
     }
 }
 
+if (! function_exists('format_shop_datetime')) {
+    /**
+     * Format a stored UTC timestamp in the shop's local timezone.
+     */
+    function format_shop_datetime(?CarbonInterface $date, ?string $shopTimezone = null, string $format = 'Y-m-d H:i'): string
+    {
+        if ($date === null) {
+            return '';
+        }
+
+        return $date->copy()->timezone($shopTimezone ?: 'Asia/Kathmandu')->format($format);
+    }
+}
+
 if (! function_exists('nepali_phone')) {
     function nepali_phone(?string $phone): ?string
     {

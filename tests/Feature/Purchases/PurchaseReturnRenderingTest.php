@@ -153,6 +153,38 @@ class PurchaseReturnRenderingTest extends TestCase
         }
     }
 
+    public function test_return_dates_use_shop_timezone(): void
+    {
+        [$shop, $owner, $roles] = $this->setupShopAndOwner();
+        $d = $this->makePostedPurchase($shop);
+        $return = PurchaseReturn::factory()->create([
+            'shop_id' => $shop->id,
+            'purchase_id' => $d['purchase']->id,
+            'processed_at' => '2026-06-15 18:45:00',
+        ]);
+        PurchaseReturnItem::factory()->create(['shop_id' => $shop->id, 'purchase_return_id' => $return->id, 'purchase_item_id' => $d['item']->id, 'product_id' => $d['product']->id]);
+
+        // Asia/Kathmandu (UTC+5:45): 18:45 UTC on the 15th is 00:30 on the 16th.
+        $print = $this->actingAs($owner)->withSession(['current_shop_id' => $shop->id])->get(route('purchases.returns.show', [$d['purchase'], $return]));
+        $print->assertOk();
+        $print->assertSee('2026-06-16');
+
+        $purchasePage = $this->actingAs($owner)->withSession(['current_shop_id' => $shop->id])->get(route('purchases.show', $d['purchase']));
+        $purchasePage->assertOk();
+        $purchasePage->assertSee('2026-06-16');
+
+        // UTC shop shows the stored value unchanged.
+        $shop->update(['timezone' => 'UTC']);
+
+        $print = $this->actingAs($owner)->withSession(['current_shop_id' => $shop->id])->get(route('purchases.returns.show', [$d['purchase'], $return]));
+        $print->assertOk();
+        $print->assertSee('2026-06-15');
+
+        $purchasePage = $this->actingAs($owner)->withSession(['current_shop_id' => $shop->id])->get(route('purchases.show', $d['purchase']));
+        $purchasePage->assertOk();
+        $purchasePage->assertSee('2026-06-15');
+    }
+
     public function test_purchase_page_lists_returns_and_index_shows_indicator(): void
     {
         [$shop, $owner, $roles] = $this->setupShopAndOwner();

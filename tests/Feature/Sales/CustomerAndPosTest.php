@@ -374,6 +374,65 @@ class CustomerAndPosTest extends TestCase
         }
     }
 
+    public function test_sales_documents_use_shop_timezone_for_dates(): void
+    {
+        $product = Product::factory()->create([
+            'shop_id' => $this->shop->id,
+            'category_id' => $this->category->id,
+            'unit_id' => $this->unit->id,
+            'name' => 'Juice',
+            'selling_price' => '120.00',
+            'track_stock' => false,
+        ]);
+
+        $makeSale = function () use ($product): Sale {
+            $sale = app(CreateSale::class)->handle([
+                'warehouse_id' => $this->warehouse->id,
+                'items' => [[
+                    'product_id' => $product->id,
+                    'quantity' => '1.000',
+                    'unit_price' => '120.00',
+                ]],
+            ]);
+
+            $posted = app(PostSale::class)->handle($sale, $this->cashier->id, [
+                'payment_method' => 'cash',
+                'payment_amount' => '120.00',
+            ]);
+
+            Sale::whereKey($posted->id)->update(['created_at' => '2026-12-11 18:45:00']);
+
+            return $posted->refresh();
+        };
+
+        // Asia/Kathmandu (UTC+5:45): 18:45 UTC on the 11th is 00:30 on the 12th.
+        $kathmanduSale = $makeSale();
+
+        $invoice = $this->actingAs($this->cashier)->withSession(['current_shop_id' => $this->shop->id])->get("/sales/{$kathmanduSale->id}/invoice");
+        $invoice->assertOk();
+        $invoice->assertSee('2026-12-12');
+
+        $thermal = $this->actingAs($this->cashier)->withSession(['current_shop_id' => $this->shop->id])->get("/sales/{$kathmanduSale->id}/thermal");
+        $thermal->assertOk();
+        $thermal->assertSee('2026-12-12 00:30');
+
+        $show = $this->actingAs($this->cashier)->withSession(['current_shop_id' => $this->shop->id])->get("/sales/{$kathmanduSale->id}");
+        $show->assertOk();
+        $show->assertSee('2026-12-12 00:30');
+
+        // A UTC shop sees the stored value unchanged.
+        $this->shop->update(['timezone' => 'UTC']);
+        $utcSale = $makeSale();
+
+        $invoice = $this->actingAs($this->cashier)->withSession(['current_shop_id' => $this->shop->id])->get("/sales/{$utcSale->id}/invoice");
+        $invoice->assertOk();
+        $invoice->assertSee('2026-12-11');
+
+        $thermal = $this->actingAs($this->cashier)->withSession(['current_shop_id' => $this->shop->id])->get("/sales/{$utcSale->id}/thermal");
+        $thermal->assertOk();
+        $thermal->assertSee('2026-12-11 18:45');
+    }
+
     public function test_customer_crud_flow(): void
     {
         // 1. Create customer

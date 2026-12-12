@@ -123,7 +123,7 @@
         <!-- Meta -->
         <div>
             <div><strong>{{ __('sales.invoice') }}:</strong> {{ $sale->invoice_no ?? __('sales.draft_invoice', ['id' => $sale->id]) }}</div>
-            <div><strong>{{ __('sales.date') }}:</strong> {{ $sale->created_at->format('Y-m-d H:i') }}</div>
+            <div><strong>{{ __('sales.date') }}:</strong> {{ format_shop_datetime($sale->created_at, $sale->shop->timezone) }}</div>
             <div><strong>{{ __('sales.customer') }}:</strong> {{ $sale->customer?->name ?? __('sales.walk_in') }}</div>
             @if($sale->customer?->phone)
                 <div><strong>{{ __('sales.phone') }}:</strong> {{ $sale->customer->phone }}</div>
