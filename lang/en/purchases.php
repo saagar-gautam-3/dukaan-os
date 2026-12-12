@@ -41,7 +41,6 @@ return [
     'print_return' => 'Print return',
     'returned' => 'Returned',
     'returnable' => 'Returnable',
-    'return_note' => 'Note',
     'return_confirm' => 'Confirm return?',
     'return_quantity' => 'Return Qty',
     'return_reason' => 'Return Reason',

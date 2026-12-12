@@ -72,11 +72,6 @@
             @enderror
         </div>
 
-        <div class="mb-3">
-            <label class="form-label">{{ __('purchases.return_note') ?? 'Note' }}</label>
-            <textarea name="note" maxlength="255" class="form-control" rows="2" style="min-height:44px;">{{ old('note') }}</textarea>
-        </div>
-
         <button type="submit" class="btn btn-primary" style="min-height:44px;" onclick="return confirm('{{ __('purchases.return_confirm') ?? 'Confirm return?' }}')">
             {{ __('purchases.submit_return') }}
         </button>

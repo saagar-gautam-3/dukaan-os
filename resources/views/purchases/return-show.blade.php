@@ -49,7 +49,6 @@
             </div>
             <div class="col-6 text-end">
                 <div class="text-muted small">{{ __('purchases.returned_by') ?? 'Returned by' }}: {{ $purchaseReturn->processedBy?->name }}</div>
-                <div class="text-muted small">{{ __('purchases.return_reason') }}: {{ $purchaseReturn->reason }}</div>
             </div>
         </div>
 
@@ -83,7 +82,7 @@
                 @if($purchaseReturn->reason)
                 <div class="p-3 bg-light rounded">
                     <div class="text-uppercase text-muted small fw-bold mb-1">{{ __('purchases.return_reason') }}:</div>
-                    <p class="mb-0 small">{{ $purchaseReturn->reason }}</p>
+                    <p class="mb-0 small">{{ $purchaseReturn->reasonLabel() }}</p>
                 </div>
                 @endif
             </div>

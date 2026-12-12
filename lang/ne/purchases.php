@@ -41,7 +41,6 @@ return [
     'print_return' => 'फिर्ता प्रिन्ट गर्नुहोस्',
     'returned' => 'फिर्ता भइसकेको',
     'returnable' => 'फिर्ता गर्न सकिने',
-    'return_note' => 'टिप्पणी',
     'return_confirm' => 'फिर्ता पक्का गर्ने?',
     'return_quantity' => 'फिर्ता मात्रा',
     'return_reason' => 'फिर्ता कारण',
