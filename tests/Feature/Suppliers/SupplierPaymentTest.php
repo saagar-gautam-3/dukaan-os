@@ -154,6 +154,41 @@ final class SupplierPaymentTest extends TestCase
         $this->assertSame(1, SupplierLedgerEntry::where('supplier_id', $supplier->id)->count());
     }
 
+    public function test_validation_errors_render_summary_and_field_messages_in_en_and_ne(): void
+    {
+        foreach (['en', 'ne'] as $locale) {
+            [$shop, , $users] = $this->createShopWithRoles();
+            $supplier = Supplier::factory()->create(['shop_id' => $shop->id]);
+            $this->addPurchaseDebit($supplier, '100.00');
+
+            $user = $users['Shop Owner'];
+            $user->forceFill(['locale' => $locale])->save();
+            $this->actingAsShopMember($user, $shop);
+
+            $futureDate = now($shop->timezone)->addDay()->toDateString();
+
+            $response = $this->from(route('suppliers.payments.create', $supplier))
+                ->followingRedirects()
+                ->post(route('suppliers.payments.store', $supplier), [
+                    'amount' => '10.001',
+                    'payment_method' => 'cash',
+                    'payment_date' => $futureDate,
+                ]);
+
+            $response->assertOk();
+
+            app()->setLocale($locale);
+            $content = $response->getContent();
+
+            $this->assertStringContainsString(__('suppliers.fix_errors'), $content);
+            $this->assertStringContainsString(__('errors.supplier_payment_amount_decimals'), $content);
+            $this->assertStringContainsString(__('errors.supplier_payment_date_future'), $content);
+            $this->assertStringContainsString('value="10.001"', $content);
+
+            TenantContext::reset();
+        }
+    }
+
     public function test_forged_tenant_and_balance_fields_are_ignored(): void
     {
         [$shopA, , $users] = $this->createShopWithRoles();
