@@ -11,6 +11,7 @@ return [
     'payment_date' => 'Payment Date',
     'reference_number' => 'Reference Number',
     'notes' => 'Notes',
+    'fix_errors' => 'Please fix the errors below.',
     'ledger' => 'Supplier Ledger',
     'no_ledger_entries' => 'No ledger entries.',
     'type' => 'Type',

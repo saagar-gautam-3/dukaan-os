@@ -80,7 +80,7 @@ return [
     'statement_download_csv' => 'Download CSV',
     'statement_opening_balance' => 'Opening Balance',
     'statement_closing_balance' => 'Closing Balance',
-    'statement_period_debit' => 'Period Debit (Dr)',
+    'statement_period_debit' => 'Debit this period (receivable)',
     'statement_period_credit' => 'Period Credit (Cr)',
     'statement_running_balance' => 'Running Balance',
     'statement_total' => 'Total',

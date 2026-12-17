@@ -70,6 +70,46 @@ class PurchaseReturnRenderingTest extends TestCase
         }
     }
 
+    public function test_return_form_has_no_note_field(): void
+    {
+        foreach (['en', 'ne'] as $locale) {
+            app()->setLocale($locale);
+            [$shop, $owner, $roles] = $this->setupShopAndOwner();
+            $d = $this->makePostedPurchase($shop);
+            $response = $this->actingAs($owner)->withSession(['current_shop_id' => $shop->id])->get(route('purchases.return', $d['purchase']));
+            $response->assertOk();
+            $this->assertStringNotContainsString('name="note"', $response->getContent());
+            TenantContext::reset();
+        }
+    }
+
+    public function test_return_detail_shows_translated_reason_once_without_question_runs(): void
+    {
+        foreach (['en', 'ne'] as $locale) {
+            app()->setLocale($locale);
+            [$shop, $owner, $roles] = $this->setupShopAndOwner();
+            $d = $this->makePostedPurchase($shop);
+            $return = PurchaseReturn::factory()->create([
+                'shop_id' => $shop->id,
+                'purchase_id' => $d['purchase']->id,
+                'reason' => 'damaged',
+            ]);
+            PurchaseReturnItem::factory()->create(['shop_id' => $shop->id, 'purchase_return_id' => $return->id, 'purchase_item_id' => $d['item']->id, 'product_id' => $d['product']->id]);
+
+            $response = $this->actingAs($owner)->withSession(['current_shop_id' => $shop->id])->get(route('purchases.returns.show', [$d['purchase'], $return]));
+            $response->assertOk();
+
+            $content = $response->getContent();
+            $label = __('purchases.return_reason_damaged');
+            $this->assertStringContainsString($label, $content);
+            $this->assertStringNotContainsString('>damaged<', $content);
+            $this->assertSame(1, substr_count($content, $label), "Reason label should appear exactly once for {$locale}");
+            $this->assertDoesNotMatchRegularExpression('/\?{3,}/u', $content, "Question-mark run rendered for {$locale}");
+
+            TenantContext::reset();
+        }
+    }
+
     public function test_return_form_shows_reduced_returnable_after_partial_return(): void
     {
         [$shop, $owner, $roles] = $this->setupShopAndOwner();
@@ -111,6 +151,38 @@ class PurchaseReturnRenderingTest extends TestCase
             }
             TenantContext::reset();
         }
+    }
+
+    public function test_return_dates_use_shop_timezone(): void
+    {
+        [$shop, $owner, $roles] = $this->setupShopAndOwner();
+        $d = $this->makePostedPurchase($shop);
+        $return = PurchaseReturn::factory()->create([
+            'shop_id' => $shop->id,
+            'purchase_id' => $d['purchase']->id,
+            'processed_at' => '2026-06-15 18:45:00',
+        ]);
+        PurchaseReturnItem::factory()->create(['shop_id' => $shop->id, 'purchase_return_id' => $return->id, 'purchase_item_id' => $d['item']->id, 'product_id' => $d['product']->id]);
+
+        // Asia/Kathmandu (UTC+5:45): 18:45 UTC on the 15th is 00:30 on the 16th.
+        $print = $this->actingAs($owner)->withSession(['current_shop_id' => $shop->id])->get(route('purchases.returns.show', [$d['purchase'], $return]));
+        $print->assertOk();
+        $print->assertSee('2026-06-16');
+
+        $purchasePage = $this->actingAs($owner)->withSession(['current_shop_id' => $shop->id])->get(route('purchases.show', $d['purchase']));
+        $purchasePage->assertOk();
+        $purchasePage->assertSee('2026-06-16');
+
+        // UTC shop shows the stored value unchanged.
+        $shop->update(['timezone' => 'UTC']);
+
+        $print = $this->actingAs($owner)->withSession(['current_shop_id' => $shop->id])->get(route('purchases.returns.show', [$d['purchase'], $return]));
+        $print->assertOk();
+        $print->assertSee('2026-06-15');
+
+        $purchasePage = $this->actingAs($owner)->withSession(['current_shop_id' => $shop->id])->get(route('purchases.show', $d['purchase']));
+        $purchasePage->assertOk();
+        $purchasePage->assertSee('2026-06-15');
     }
 
     public function test_purchase_page_lists_returns_and_index_shows_indicator(): void

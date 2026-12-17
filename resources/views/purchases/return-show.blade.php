@@ -38,7 +38,7 @@
                 <h4 class="text-uppercase fw-bold text-secondary mb-1">{{ __('purchases.return_title') }}</h4>
                 <div class="fw-bold fs-6 text-dark">{{ $purchaseReturn->return_no }}</div>
                 <div class="text-muted small">{{ __('purchases.purchase_no') }}: {{ $purchase->purchase_no }}</div>
-                <div class="text-muted small">{{ __('purchases.return_date') ?? 'Date' }}: {{ $purchaseReturn->processed_at?->format('Y-m-d') }}</div>
+                <div class="text-muted small">{{ __('purchases.return_date') ?? 'Date' }}: {{ format_shop_datetime($purchaseReturn->processed_at, $purchase->shop->timezone, 'Y-m-d') }}</div>
             </div>
         </div>
 
@@ -49,7 +49,6 @@
             </div>
             <div class="col-6 text-end">
                 <div class="text-muted small">{{ __('purchases.returned_by') ?? 'Returned by' }}: {{ $purchaseReturn->processedBy?->name }}</div>
-                <div class="text-muted small">{{ __('purchases.return_reason') }}: {{ $purchaseReturn->reason }}</div>
             </div>
         </div>
 
@@ -83,7 +82,7 @@
                 @if($purchaseReturn->reason)
                 <div class="p-3 bg-light rounded">
                     <div class="text-uppercase text-muted small fw-bold mb-1">{{ __('purchases.return_reason') }}:</div>
-                    <p class="mb-0 small">{{ $purchaseReturn->reason }}</p>
+                    <p class="mb-0 small">{{ $purchaseReturn->reasonLabel() }}</p>
                 </div>
                 @endif
             </div>

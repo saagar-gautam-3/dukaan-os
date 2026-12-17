@@ -21,7 +21,7 @@
                         <span class="badge bg-secondary-subtle text-secondary border">{{ __('sales.status_cancelled') }}</span>
                     @endif
                 </div>
-                <small class="text-muted">{{ __('sales.date') }}: {{ $sale->created_at->format('Y-m-d H:i') }}</small>
+                <small class="text-muted">{{ __('sales.date') }}: {{ format_shop_datetime($sale->created_at, $sale->shop->timezone) }}</small>
             </div>
         </div>
 
@@ -139,8 +139,8 @@
                             @foreach($sale->paymentAllocations as $alloc)
                             <tr>
                                 <td>
-                                    <span class="badge bg-light text-dark border text-uppercase">
-                                        {{ $alloc->payment->method instanceof \BackedEnum ? $alloc->payment->method->value : $alloc->payment->method }}
+                                    <span class="badge bg-light text-dark border">
+                                        {{ $alloc->payment->method->label() }}
                                     </span>
                                 </td>
                                 <td class="text-muted small">

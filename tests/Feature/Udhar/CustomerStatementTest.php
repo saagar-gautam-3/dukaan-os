@@ -104,6 +104,23 @@ final class CustomerStatementTest extends TestCase
         $response->assertSee('value="2026-12-10"', false);
     }
 
+    public function test_statement_period_debit_label_is_correct_in_nepali(): void
+    {
+        $this->user->forceFill(['locale' => 'ne'])->save();
+        app()->setLocale('ne');
+
+        $response = $this->actingAs($this->user)
+            ->withSession(['current_shop_id' => $this->shop->id])
+            ->get(route('customers.statement', $this->customer));
+
+        $response->assertOk();
+
+        $label = __('udhar.statement_period_debit');
+        $this->assertStringContainsString('डेबिट', $label);
+        $this->assertStringNotContainsString('नाउँ', $label);
+        $response->assertSee('अवधिभरिको डेबिट (लिनुपर्ने)');
+    }
+
     public function test_statement_print_is_a4_and_shows_the_full_ledger(): void
     {
         $this->entryAtLocal(

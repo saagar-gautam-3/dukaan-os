@@ -98,7 +98,7 @@
             <div class="col-5 text-end">
                 <h4 class="text-uppercase fw-bold text-secondary mb-1">{{ __('sales.invoice') }}</h4>
                     <div class="fw-bold fs-6 text-dark">{{ $sale->invoice_no ?? __('sales.draft_invoice', ['id' => $sale->id]) }}</div>
-                <div class="text-muted small">{{ __('sales.date') }}: {{ $sale->created_at->format('Y-m-d') }}</div>
+                <div class="text-muted small">{{ __('sales.date') }}: {{ format_shop_datetime($sale->created_at, $sale->shop->timezone, 'Y-m-d') }}</div>
                 <div class="text-muted small">{{ __('sales.sold_by') }}: {{ $sale->postedBy?->name ?? __('ui.staff') }}</div>
             </div>
         </div>
@@ -181,7 +181,7 @@
                     <div class="text-uppercase text-muted small fw-bold mb-1">{{ __('sales.payment') }}:</div>
                     @foreach($sale->paymentAllocations as $alloc)
                         <div class="small text-muted">
-                            <span class="text-uppercase fw-semibold">{{ $alloc->payment->method instanceof \BackedEnum ? $alloc->payment->method->value : $alloc->payment->method }}:</span>
+                            <span class="fw-semibold">{{ $alloc->payment->method->label() }}:</span>
                             @npr($alloc->amount)
                             @if($alloc->payment->reference_number)
                                 ({{ __('ui.reference_label', ['reference' => $alloc->payment->reference_number]) }})

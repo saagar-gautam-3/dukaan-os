@@ -214,7 +214,7 @@
                     @foreach($purchase->returns as $r)
                     <tr>
                         <td>{{ $r->return_no }}</td>
-                        <td>{{ $r->processed_at?->format('Y-m-d') }}</td>
+                        <td>{{ format_shop_datetime($r->processed_at, $purchase->shop->timezone, 'Y-m-d') }}</td>
                         <td class="text-end">@npr($r->total)</td>
                         <td class="text-end"><a href="{{ route('purchases.returns.show', [$purchase, $r]) }}" class="btn btn-sm btn-outline-info">{{ __('ui.view') }}</a></td>
                     </tr>

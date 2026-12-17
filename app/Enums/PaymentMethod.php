@@ -13,9 +13,9 @@ enum PaymentMethod: string
     public function label(): string
     {
         return match ($this) {
-            self::Cash => 'Cash',
-            self::Bank => 'Bank Transfer',
-            self::Qr => 'QR / eSewa / Khalti',
+            self::Cash => __('ui.payment_cash'),
+            self::Bank => __('ui.bank_transfer'),
+            self::Qr => __('ui.payment_qr'),
         };
     }
 

@@ -49,6 +49,22 @@ class PurchaseReturn extends Model
         'processed_at' => 'datetime',
     ];
 
+    /**
+     * Human-readable reason label. Explicit match so no translation key is
+     * built dynamically; unknown legacy values fall back to the raw string.
+     */
+    public function reasonLabel(): string
+    {
+        return match ($this->reason) {
+            'damaged' => __('purchases.return_reason_damaged'),
+            'wrong_item' => __('purchases.return_reason_wrong_item'),
+            'expired' => __('purchases.return_reason_expired'),
+            'excess' => __('purchases.return_reason_excess'),
+            'other' => __('purchases.return_reason_other'),
+            default => (string) ($this->reason ?? ''),
+        };
+    }
+
     public function purchase(): BelongsTo
     {
         return $this->belongsTo(Purchase::class);

@@ -123,7 +123,7 @@
         <!-- Meta -->
         <div>
             <div><strong>{{ __('sales.invoice') }}:</strong> {{ $sale->invoice_no ?? __('sales.draft_invoice', ['id' => $sale->id]) }}</div>
-            <div><strong>{{ __('sales.date') }}:</strong> {{ $sale->created_at->format('Y-m-d H:i') }}</div>
+            <div><strong>{{ __('sales.date') }}:</strong> {{ format_shop_datetime($sale->created_at, $sale->shop->timezone) }}</div>
             <div><strong>{{ __('sales.customer') }}:</strong> {{ $sale->customer?->name ?? __('sales.walk_in') }}</div>
             @if($sale->customer?->phone)
                 <div><strong>{{ __('sales.phone') }}:</strong> {{ $sale->customer->phone }}</div>
@@ -209,7 +209,7 @@
         <div class="divider"></div>
         <div>
             @foreach($sale->paymentAllocations as $alloc)
-                <div>{{ __('sales.paid_via') }} {{ strtoupper($alloc->payment->method instanceof \BackedEnum ? $alloc->payment->method->value : (string) $alloc->payment->method) }}: @npr($alloc->amount)</div>
+                <div>{{ __('sales.paid_via') }} {{ $alloc->payment->method->label() }}: @npr($alloc->amount)</div>
             @endforeach
         </div>
         @endif
@@ -220,8 +220,8 @@
             @if(is_string($footer) && $footer !== '')
                 <div class="mb-1">{!! nl2br(e($footer)) !!}</div>
             @endif
-            <div>धन्यवाद! फेरि आउनुहोस्।</div>
-            <div style="font-size: 10px; color: #555;">Dukaan OS POS</div>
+            <div>{{ __('ui.thank_you_business') }}</div>
+            <div style="font-size: 10px; color: #555;">{{ __('ui.receipt_app') }}</div>
         </div>
     </div>
 </body>
