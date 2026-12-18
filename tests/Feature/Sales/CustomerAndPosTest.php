@@ -512,4 +512,3 @@ class CustomerAndPosTest extends TestCase
         $this->assertEquals('Sita Devi Sharma (Updated)', $customer->fresh()->name);
     }
 }
-

@@ -36,4 +36,3 @@ final class NepaliValidationTest extends TestCase
         self::assertSame(array_keys($english), array_keys($nepali));
     }
 }
-
