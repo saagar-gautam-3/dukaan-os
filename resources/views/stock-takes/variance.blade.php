@@ -11,9 +11,9 @@
             </h2>
             <p class="mb-0">
                 <span class="badge bg-secondary">{{ $stockTake->status->label() }}</span>
-                <span class="ms-2 text-muted small">{{ __('stock_takes.started_by_at', ['user' => $stockTake->startedBy?->name, 'date' => $stockTake->started_at?->format('Y-m-d H:i')]) }}</span>
+                <span class="ms-2 text-muted small">{{ __('stock_takes.started_by_at', ['user' => $stockTake->startedBy?->name, 'date' => format_shop_datetime($stockTake->started_at, $stockTake->shop?->timezone)]) }}</span>
                 @if ($stockTake->completed_at)
-                    <span class="ms-2 text-muted small">{{ __('stock_takes.completed_by_at', ['user' => $stockTake->completedBy?->name, 'date' => $stockTake->completed_at?->format('Y-m-d H:i')]) }}</span>
+                    <span class="ms-2 text-muted small">{{ __('stock_takes.completed_by_at', ['user' => $stockTake->completedBy?->name, 'date' => format_shop_datetime($stockTake->completed_at, $stockTake->shop?->timezone)]) }}</span>
                 @endif
             </p>
             @if ($stockTake->note)
@@ -30,13 +30,6 @@
             <a href="{{ route('stock-takes.index') }}" class="btn btn-outline-secondary">{{ __('common.back') }}</a>
         </div>
     </div>
-
-    @if (session('status'))
-        <div class="alert alert-success">{{ session('status') }}</div>
-    @endif
-    @if (session('error'))
-        <div class="alert alert-danger">{{ session('error') }}</div>
-    @endif
 
     @if ($warehousesCount > 1)
         <div class="alert alert-warning">{{ __('stock_takes.multi_warehouse_notice') }}</div>
@@ -92,8 +85,8 @@
             <input class="form-check-input" type="checkbox" name="differences_only" value="1" id="differences_only" @checked($differencesOnly)>
             <label class="form-check-label" for="differences_only">{{ __('stock_takes.differences_only') }}</label>
         </div>
-        <button type="submit" class="btn btn-outline-primary btn-sm">{{ __('common.apply') }}</button>
-        <a href="{{ route('stock-takes.variance', ['stockTake' => $stockTake, 'differences_only' => 0]) }}" class="btn btn-outline-secondary btn-sm">{{ __('stock_takes.show_all') }}</a>
+        <button type="submit" class="btn btn-outline-primary">{{ __('common.apply') }}</button>
+        <a href="{{ route('stock-takes.variance', ['stockTake' => $stockTake, 'differences_only' => 0]) }}" class="btn btn-outline-secondary">{{ __('stock_takes.show_all') }}</a>
     </form>
 
     <div class="d-none d-md-block">
