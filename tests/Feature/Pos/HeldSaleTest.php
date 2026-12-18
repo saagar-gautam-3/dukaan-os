@@ -363,4 +363,19 @@ final class HeldSaleTest extends TestCase
         $this->assertSame($payload, $list->json('0.label'));
         $this->assertSame($payload, $list->json('0.customer_name'));
     }
+
+    public function test_held_sale_list_includes_shop_timezone_display_timestamp(): void
+    {
+        $this->shop->update(['timezone' => 'Asia/Kathmandu']);
+        $held = HeldSale::factory()->create([
+            'shop_id' => $this->shop->id,
+            'user_id' => $this->owner->id,
+            'created_at' => '2026-12-18 18:45:00',
+        ]);
+
+        $entry = $this->getJson(route('pos.held'))->assertOk()->json('0');
+
+        $this->assertSame('2026-12-18T18:45:00+00:00', $entry['held_at']);
+        $this->assertSame('2026-12-19 00:30', $entry['held_at_display']);
+    }
 }

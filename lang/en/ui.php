@@ -94,6 +94,7 @@ return [
     'loading_products' => 'Loading products…',
     'no_products_found' => 'No products found.',
     'no_customer_found' => 'No customer found',
+    'clear_cart_confirm' => 'Clear the cart?',
     'no_phone' => 'No phone',
     'no_sku' => 'No SKU',
     'non_stock' => 'Non-stock',
