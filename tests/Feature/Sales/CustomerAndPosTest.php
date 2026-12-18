@@ -99,6 +99,21 @@ class CustomerAndPosTest extends TestCase
         $response->assertSee('productSearchInput');
     }
 
+    public function test_nepali_customer_validation_messages_render_for_required_and_max_rules(): void
+    {
+        foreach ([['name' => ''], ['name' => str_repeat('क', 101)]] as $payload) {
+            $response = $this->actingAs($this->owner)
+                ->withSession(['current_shop_id' => $this->shop->id, 'locale' => 'ne'])
+                ->from(route('customers.create'))
+                ->post(route('customers.store'), $payload);
+
+            $response->assertRedirect(route('customers.create'));
+            $rendered = $this->get(route('customers.create'));
+            $rendered->assertSee($payload['name'] === '' ? 'नाम आवश्यक छ।' : 'नाम 100 अक्षरभन्दा लामो हुनु हुँदैन।');
+            $rendered->assertDontSee($payload['name'] === '' ? 'The name field is required.' : 'The name field must not be greater than 100 characters.');
+        }
+    }
+
     public function test_pos_product_search_json_api(): void
     {
         $product = Product::factory()->create([
@@ -474,3 +489,4 @@ class CustomerAndPosTest extends TestCase
         $this->assertEquals('Sita Devi Sharma (Updated)', $customer->fresh()->name);
     }
 }
+
