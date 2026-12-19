@@ -13,7 +13,7 @@
                         <span class="input-group-text bg-light border-0"><i class="bi bi-search text-muted"></i></span>
                         <input type="text" id="productSearchInput" class="form-control bg-light border-0" 
                                placeholder="{{ __('sales.search_products') }}" autofocus autocomplete="off">
-                        <button class="btn btn-outline-secondary border-0" type="button" id="clearSearchBtn">
+                        <button class="btn btn-outline-secondary border-0" type="button" id="clearSearchBtn" aria-label="{{ __('common.clear') }}" title="{{ __('common.clear') }}">
                             <i class="bi bi-x-circle"></i>
                         </button>
                     </div>
@@ -41,7 +41,7 @@
                         <h5 class="mb-0 fw-bold"><i class="bi bi-cart3 text-primary me-2"></i>{{ __('sales.cart') }}</h5>
                         <small class="text-muted" id="cartCountBadge">{{ __('ui.items_count', ['count' => 0]) }}</small>
                     </div>
-                    <button class="btn btn-sm btn-outline-danger" id="clearCartBtn" type="button">
+                    <button class="btn btn-outline-danger" id="clearCartBtn" type="button">
                         <i class="bi bi-trash3 me-1"></i>{{ __('sales.clear_cart') }}
                     </button>
                 </div>
@@ -228,6 +228,10 @@
     const noSkuText = @json(__('ui.no_sku'));
     const noPhoneText = @json(__('ui.no_phone'));
     const itemCountText = @json(__('ui.items_count', ['count' => ':count']));
+    const noProductsFoundText = @json(__('ui.no_products_found'));
+    const nonStockText = @json(__('ui.non_stock'));
+    const noCustomerFoundText = @json(__('ui.no_customer_found'));
+    const clearCartConfirmText = @json(__('ui.clear_cart_confirm'));
     const creditLimitWarningTemplate = @json(__('ui.credit_limit_warning'));
     const heldBillDefaultLabel = @json(__('sales.held_bill_default_label'));
     const heldBillPromptLabel = @json(__('sales.hold_bill_prompt'));
@@ -424,7 +428,7 @@ document.addEventListener('DOMContentLoaded', function () {
             productGrid.innerHTML = `
                 <div class="col-12 text-center py-4 text-muted">
                     <i class="bi bi-search fs-2 d-block mb-1 opacity-50"></i>
-                    <span>No products found.</span>
+                    <span>${escapeHtml(noProductsFoundText)}</span>
                 </div>
             `;
             return;
@@ -435,7 +439,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const price = String(p.price || '0.00');
             const inStock = !p.track_stock || scaledInteger(stock, 3) > 0n;
             // Build the label raw, then escape it once at the interpolation site.
-            const stockLabel = p.track_stock ? stock + ' ' + (p.unit || '') : 'Non-stock';
+            const stockLabel = p.track_stock ? stock + ' ' + (p.unit || '') : nonStockText;
             const nameNe = String(p.name_ne || '');
 
             const card = document.createElement('div');
@@ -487,7 +491,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 .then(customers => {
                     customerResults.innerHTML = '';
                     if (customers.length === 0) {
-                        customerResults.innerHTML = '<div class="list-group-item text-muted small">No customer found</div>';
+                        customerResults.innerHTML = `<div class="list-group-item text-muted small">${escapeHtml(noCustomerFoundText)}</div>`;
                     } else {
                         customers.forEach(c => {
                             const a = document.createElement('a');
@@ -661,6 +665,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     clearCartBtn.addEventListener('click', () => {
+        if (!confirm(clearCartConfirmText)) return;
         cart = [];
         renderCart();
     });
@@ -723,7 +728,7 @@ document.addEventListener('DOMContentLoaded', function () {
             item.className = 'list-group-item';
             const label = b.label ? b.label : heldBillDefaultLabel;
             const customer = b.customer_name ? b.customer_name : @json(__('sales.walk_in'));
-            const heldAt = String(b.held_at || '');
+            const heldAt = String(b.held_at_display || '');
             const heldBy = String(b.held_by || '');
             const total = formatNprShared(String(b.approximate_total || '0.00'));
             const count = toDevanagariCount(b.line_count);
@@ -731,7 +736,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <div class="d-flex justify-content-between align-items-start">
                     <div>
                         <div class="fw-semibold">${escapeHtml(label)}</div>
-                        <small class="text-muted">${escapeHtml(customer)} &middot; ${escapeHtml(String(count))} items &middot; ${escapeHtml(total)}</small><br>
+                        <small class="text-muted">${escapeHtml(customer)} &middot; ${escapeHtml(itemCountText.replace(':count', String(count)))} &middot; ${escapeHtml(total)}</small><br>
                         <small class="text-muted">${escapeHtml(heldAt)} ${heldBy ? '· ' : ''}${escapeHtml(heldBy)}</small>
                     </div>
                     <div class="btn-group btn-group-sm">
@@ -752,6 +757,8 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     async function holdCurrentCart(label) {
+        holdBillBtn.disabled = true;
+        try {
         const payload = new FormData();
         payload.append('_token', '{{ csrf_token() }}');
         if (label) payload.append('label', label);
@@ -773,13 +780,16 @@ document.addEventListener('DOMContentLoaded', function () {
             return false;
         }
         return true;
+        } finally {
+            holdBillBtn.disabled = cart.length === 0;
+        }
     }
 
     holdBillBtn.addEventListener('click', async () => {
         if (cart.length === 0) return;
         const now = new Date();
         const timeStr = now.toLocaleTimeString();
-        const label = prompt(heldBillPromptLabel, 'Bill ' + timeStr);
+        const label = prompt(heldBillPromptLabel, heldBillDefaultLabel.replace('N', timeStr));
         if (label === null) return;
         const ok = await holdCurrentCart(label.trim() === '' ? null : label.trim());
         if (ok) {

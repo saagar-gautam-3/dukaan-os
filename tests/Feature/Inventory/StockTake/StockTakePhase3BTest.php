@@ -14,6 +14,7 @@ use App\Models\StockMovement;
 use App\Models\StockTake;
 use App\Models\Warehouse;
 use App\Tenancy\TenantContext;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Inventory\StockTake\Concerns\CreatesStockTakeFixture;
 use Tests\TestCase;
@@ -217,6 +218,52 @@ final class StockTakePhase3BTest extends TestCase
             $response->assertOk();
             $content = (string) $response->getContent();
             $this->assertStringNotContainsString('stock_takes.', $content);
+            $this->assertStringContainsString('window.print()', $content);
+            $this->assertStringContainsString(__('stock_takes.print'), $content);
+        }
+    }
+
+    public function test_stock_take_dates_render_in_shop_timezone_on_index_variance_and_print(): void
+    {
+        [$shop, $users, $take] = $this->countingTakeWithGainLoss();
+        $shop->update(['timezone' => 'Asia/Kathmandu']);
+        $take->update([
+            'started_at' => Carbon::parse('2026-12-18 18:45:00', 'UTC'),
+            'completed_at' => Carbon::parse('2026-12-18 18:45:00', 'UTC'),
+        ]);
+
+        $this->get(route('stock-takes.index'))->assertOk()->assertSee('2026-12-19 00:30');
+        $this->get(route('stock-takes.variance', $take))->assertOk()->assertSee('2026-12-19 00:30');
+        $this->get(route('stock-takes.print', $take))->assertOk()->assertSee('2026-12-19 00:30');
+    }
+
+    public function test_stock_take_flash_message_renders_once_on_pages_in_both_locales(): void
+    {
+        [$shop, $users, $take] = $this->countingTakeWithGainLoss();
+        foreach (['en', 'ne'] as $locale) {
+            $users['Shop Owner']->update(['locale' => $locale]);
+            foreach ([
+                route('stock-takes.index'),
+                route('stock-takes.create'),
+                route('stock-takes.show', $take),
+                route('stock-takes.variance', $take),
+            ] as $url) {
+                $message = 'flash-once-'.$locale;
+                $response = $this->actingAs($users['Shop Owner'])
+                    ->withSession(['current_shop_id' => $shop->id, 'locale' => $locale, 'status' => $message])
+                    ->get($url);
+                $response->assertOk();
+                self::assertSame(1, substr_count((string) $response->getContent(), $message), $url.' '.$locale);
+            }
+        }
+    }
+
+    public function test_stock_take_translation_files_have_no_duplicate_keys(): void
+    {
+        foreach (['en', 'ne'] as $locale) {
+            $contents = file_get_contents(lang_path($locale.'/stock_takes.php'));
+            preg_match_all("/^\\s*'([^']+)'\\s*=>/m", $contents, $matches);
+            self::assertCount(count(array_unique($matches[1])), $matches[1], "Duplicate keys in {$locale}/stock_takes.php");
         }
     }
 

@@ -99,6 +99,44 @@ class CustomerAndPosTest extends TestCase
         $response->assertSee('productSearchInput');
     }
 
+    public function test_nepali_customer_validation_messages_render_for_required_and_max_rules(): void
+    {
+        foreach ([['name' => ''], ['name' => str_repeat('क', 101)]] as $payload) {
+            $response = $this->actingAs($this->owner)
+                ->withSession(['current_shop_id' => $this->shop->id, 'locale' => 'ne'])
+                ->from(route('customers.create'))
+                ->post(route('customers.store'), $payload);
+
+            $response->assertRedirect(route('customers.create'));
+            $rendered = $this->get(route('customers.create'));
+            $rendered->assertSee($payload['name'] === '' ? 'नाम आवश्यक छ।' : 'नाम 100 अक्षरभन्दा लामो हुनु हुँदैन।');
+            $rendered->assertDontSee($payload['name'] === '' ? 'The name field is required.' : 'The name field must not be greater than 100 characters.');
+        }
+    }
+
+    public function test_pos_translations_are_embedded_for_english_and_nepali(): void
+    {
+        foreach (['en', 'ne'] as $locale) {
+            app()->setLocale($locale);
+            $response = $this->actingAs($this->cashier)
+                ->withSession(['current_shop_id' => $this->shop->id, 'locale' => $locale])
+                ->get('/pos');
+
+            $response->assertOk();
+            $html = (string) $response->getContent();
+            foreach (['ui.no_products_found', 'ui.non_stock', 'ui.no_customer_found', 'ui.items_count'] as $key) {
+                self::assertStringContainsString(json_encode(__($key, ['count' => ':count']), JSON_UNESCAPED_SLASHES), $html);
+            }
+            if ($locale === 'ne') {
+                self::assertStringNotContainsString('No products found.', $html);
+                self::assertStringNotContainsString('Non-stock', $html);
+                self::assertStringNotContainsString('No customer found', $html);
+                self::assertStringNotContainsString(':count items', $html);
+                self::assertStringContainsString(json_encode('कार्ट खाली गर्ने?', JSON_UNESCAPED_SLASHES), $html);
+            }
+        }
+    }
+
     public function test_pos_product_search_json_api(): void
     {
         $product = Product::factory()->create([

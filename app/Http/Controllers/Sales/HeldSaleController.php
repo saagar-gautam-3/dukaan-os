@@ -63,6 +63,7 @@ class HeldSaleController extends Controller
                 'customer_name' => $heldSale->customer?->name,
                 'line_count' => count($cart),
                 'held_at' => $heldSale->created_at?->toIso8601String(),
+                'held_at_display' => format_shop_datetime($heldSale->created_at, TenantContext::shop()?->timezone),
                 'held_by' => $heldSale->user?->name,
                 'approximate_total' => $total,
             ];

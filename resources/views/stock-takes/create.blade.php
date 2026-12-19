@@ -6,9 +6,6 @@
 <div class="container-fluid p-0">
     <h2 class="fw-bold mb-3">{{ __('stock_takes.create_title') }}</h2>
 
-    @if (session('error'))
-        <div class="alert alert-danger">{{ session('error') }}</div>
-    @endif
     @if ($errors->any())
         <div class="alert alert-danger">
             <ul class="mb-0">

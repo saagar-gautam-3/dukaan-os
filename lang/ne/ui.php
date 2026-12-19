@@ -94,6 +94,7 @@ return [
     'loading_products' => 'सामानहरू लोड हुँदैछन्…',
     'no_products_found' => 'कुनै सामान फेला परेन।',
     'no_customer_found' => 'कुनै ग्राहक फेला परेन',
+    'clear_cart_confirm' => 'कार्ट खाली गर्ने?',
     'no_phone' => 'फोन छैन',
     'no_sku' => 'SKU छैन',
     'non_stock' => 'स्टक नराखिने',

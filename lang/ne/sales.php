@@ -138,7 +138,7 @@ return [
     'hold_bill' => 'होल्ड',
     'held_bills' => 'होल्ड बिल',
     'hold_bill_prompt' => 'यो होल्ड बिलको नाम (वैकल्पिक):',
-    'held_bill_default_label' => 'Bill N',
+    'held_bill_default_label' => 'बिल N',
     'held_bill_saved' => 'बिल होल्ड गरियो। पछि ब्युँताउन सकिन्छ।',
     'held_bill_deleted' => 'होल्ड बिल मेटाइयो।',
     'held_bill_products_dropped' => 'केही उत्पादन अब उपलब्ध छैनन्, हटाइयो: :items',

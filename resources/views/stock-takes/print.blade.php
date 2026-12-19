@@ -12,10 +12,15 @@
             @page { size: A4; margin: 12mm; }
             .no-print { display: none !important; }
             thead { display: table-header-group; }
+            tr { page-break-inside: avoid; }
         }
     </style>
 </head>
 <body>
+<div class="no-print text-center py-3 bg-dark text-white d-flex justify-content-center gap-3">
+    <button onclick="window.print()" class="btn btn-primary fw-bold px-4">{{ __('stock_takes.print') }}</button>
+    <a href="{{ route('stock-takes.index') }}" class="btn btn-outline-light">{{ __('common.back') }}</a>
+</div>
 <div class="container-fluid">
     <div class="text-center mb-3">
         <h4 class="fw-bold mb-0">{{ $stockTake->shop?->name }}</h4>
@@ -26,9 +31,9 @@
         <div class="col-6">
             <div><strong>{{ __('stock_takes.take_no') }}:</strong> {{ $stockTake->take_no }}</div>
             <div><strong>{{ __('stock_takes.status') }}:</strong> {{ $stockTake->status->label() }}</div>
-            <div><strong>{{ __('stock_takes.started_at') }}:</strong> {{ $stockTake->started_at?->format('Y-m-d H:i') }} ({{ $stockTake->startedBy?->name }})</div>
+            <div><strong>{{ __('stock_takes.started_at') }}:</strong> {{ format_shop_datetime($stockTake->started_at, $stockTake->shop?->timezone) }} ({{ $stockTake->startedBy?->name }})</div>
             @if ($stockTake->completed_at)
-                <div><strong>{{ __('stock_takes.completed_at') }}:</strong> {{ $stockTake->completed_at?->format('Y-m-d H:i') }} ({{ $stockTake->completedBy?->name }})</div>
+                <div><strong>{{ __('stock_takes.completed_at') }}:</strong> {{ format_shop_datetime($stockTake->completed_at, $stockTake->shop?->timezone) }} ({{ $stockTake->completedBy?->name }})</div>
             @endif
         </div>
         <div class="col-6 text-end">
