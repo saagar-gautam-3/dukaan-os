@@ -10,7 +10,7 @@
         </a>
         <div>
             <h1 class="h3 fw-bold mb-0">{{ __('sales.return_sale') }}</h1>
-            <p class="text-muted small mb-0">{{ __('sales.invoice_label') }} {{ $sale->invoice_no }} | {{ __('sales.date_label') }} {{ $sale->created_at->format('Y-m-d') }}</p>
+            <p class="text-muted small mb-0">{{ __('sales.invoice_label') }} {{ $sale->invoice_no }} | {{ __('sales.date_label') }} {{ format_shop_datetime($sale->created_at, null, 'Y-m-d') }}</p>
         </div>
     </div>
 
@@ -82,8 +82,16 @@
         <div class="card border-0 shadow-sm mb-4">
             <div class="card-body p-3">
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">{{ __('sales.return_reason') }}</label>
-                    <textarea name="reason" class="form-control" rows="3" placeholder="{{ __('sales.return_reason_placeholder') }}"></textarea>
+                    <label for="reason" class="form-label fw-semibold">{{ __('sales.return_reason') }}</label>
+                    <select id="reason" name="reason" class="form-select @error('reason') is-invalid @enderror" required>
+                        <option value="">{{ __('common.select_reason') }}</option>
+                        @foreach(['damaged' => __('purchases.return_reason_damaged'), 'wrong_item' => __('purchases.return_reason_wrong_item'), 'expired' => __('purchases.return_reason_expired'), 'excess' => __('purchases.return_reason_excess'), 'other' => __('purchases.return_reason_other')] as $reason => $label)
+                            <option value="{{ $reason }}" @selected(old('reason') === $reason)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    @error('reason')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="action-row d-flex justify-content-end gap-2">

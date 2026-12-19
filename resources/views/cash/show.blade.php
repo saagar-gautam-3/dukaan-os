@@ -95,7 +95,7 @@
                         $isIn = $type->isInflow();
                     @endphp
                     <tr>
-                        <td class="text-muted small">{{ $m->created_at->format('H:i') }}</td>
+                        <td class="text-muted small">{{ format_shop_datetime($m->created_at, null, 'H:i') }}</td>
                         <td>
                             <span class="badge bg-{{ $isIn ? 'success' : 'danger' }} bg-opacity-10 text-{{ $isIn ? 'success' : 'danger' }}">
                                 {{ ucfirst(str_replace('_', ' ', $type->value)) }}

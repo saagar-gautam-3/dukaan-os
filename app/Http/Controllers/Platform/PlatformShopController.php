@@ -130,6 +130,7 @@ class PlatformShopController extends Controller
             'url' => $result['url'],
             'expires_at' => $result['expires_at']->toIso8601String(),
             'owner_email' => $result['owner']->email,
+            'email_sent' => $result['email_sent'],
         ]);
 
         return redirect()->route('platform.shops.owner-reset.result', $shop);

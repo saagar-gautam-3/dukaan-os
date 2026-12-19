@@ -181,9 +181,10 @@
             </tfoot>
         </table>
 
-        <div class="text-muted small mt-3">
-            {{ __('udhar.statement_generated_on') }}: {{ $generated_at->format('Y-m-d H:i') }}
-        </div>
+        <footer class="text-muted small mt-3 pt-2 border-top d-flex justify-content-between">
+            <span>{{ $shop->name }}</span>
+            <span>{{ __('udhar.statement_generated_on') }}: {{ format_shop_datetime($generated_at, null, 'Y-m-d H:i') }}</span>
+        </footer>
     </div>
 </body>
 </html>

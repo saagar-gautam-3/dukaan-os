@@ -93,8 +93,8 @@
                             @endif
                         </td>
                         <td>
-                            <div>{{ $sale->created_at->format('Y-m-d') }}</div>
-                            <small class="text-muted">{{ $sale->created_at->format('H:i') }}</small>
+                            <div>{{ format_shop_datetime($sale->created_at, null, 'Y-m-d') }}</div>
+                            <small class="text-muted">{{ format_shop_datetime($sale->created_at, null, 'H:i') }}</small>
                         </td>
                         <td class="text-end fw-bold">
                             @npr($sale->grand_total)

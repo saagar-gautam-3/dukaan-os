@@ -7,6 +7,7 @@ use App\Support\FiscalYear;
 use App\Support\NepaliNumber;
 use App\Support\NepaliPhone;
 use App\Support\RoutePermissionMap;
+use App\Tenancy\TenantContext;
 use Carbon\CarbonInterface;
 
 if (! function_exists('format_npr')) {
@@ -47,7 +48,20 @@ if (! function_exists('format_shop_datetime')) {
             return '';
         }
 
-        return $date->copy()->timezone($shopTimezone ?: 'Asia/Kathmandu')->format($format);
+        if ($shopTimezone === null || $shopTimezone === '') {
+            $shop = TenantContext::getShop();
+            if ($shop === null) {
+                $shopTimezone = 'Asia/Kathmandu';
+            } else {
+                $request = request();
+                $shopTimezones = $request->attributes->get('format_shop_datetime.timezones', []);
+                $shopTimezones[$shop->id] ??= $shop->timezone;
+                $request->attributes->set('format_shop_datetime.timezones', $shopTimezones);
+                $shopTimezone = $shopTimezones[$shop->id];
+            }
+        }
+
+        return $date->copy()->timezone($shopTimezone)->format($format);
     }
 }
 

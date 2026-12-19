@@ -52,7 +52,7 @@
                                     <td>{{ $member->user?->email }}</td>
                                     <td>{{ $member->user?->phone }}</td>
                                     <td>{{ $member->role?->name ?? __('staff.unknown_role') }}</td>
-                                    <td>{{ $member->created_at?->format('Y-m-d') }}</td>
+                                    <td>{{ format_shop_datetime($member->created_at, null, 'Y-m-d') }}</td>
                                     <td class="text-end pe-3">
                                         @canRoute('staff.edit', $member)
                                             <a href="{{ route('staff.edit', $member) }}" class="btn btn-outline-primary" aria-label="{{ __('staff.change_role_for', ['name' => $member->user?->name]) }}">
@@ -87,7 +87,7 @@
                                 <span class="badge text-bg-light align-self-start">{{ $member->role?->name ?? __('staff.unknown_role') }}</span>
                             </div>
                             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-2 border-top">
-                                <small class="text-muted">{{ __('staff.joined') }}: {{ $member->created_at?->format('Y-m-d') }}</small>
+                                <small class="text-muted">{{ __('staff.joined') }}: {{ format_shop_datetime($member->created_at, null, 'Y-m-d') }}</small>
                                 <div class="d-flex gap-2">
                                     @canRoute('staff.edit', $member)
                                         <a href="{{ route('staff.edit', $member) }}" class="btn btn-outline-primary" aria-label="{{ __('staff.change_role_for', ['name' => $member->user?->name]) }}">

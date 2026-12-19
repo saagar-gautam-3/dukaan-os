@@ -35,7 +35,7 @@
         <i class="bi bi-exclamation-triangle-fill fs-5"></i>
         <div>
             <strong>{{ __('cash.status_open') }}:</strong>
-            {{ __('ui.session_opened_at', ['time' => $currentSession->opened_at->format('d M Y, h:i A')]) }}
+            {{ __('ui.session_opened_at', ['time' => format_shop_datetime($currentSession->opened_at, null, 'd M Y, h:i A')]) }}
             | {{ __('cash.opening_label') }} @npr($currentSession->opening_cash)
             | {{ __('cash.expected_label') }} @npr($currentSession->computeExpectedCash())
         </div>
@@ -60,7 +60,7 @@
                 <tbody>
                     @forelse($sessions as $session)
                     <tr>
-                        <td>{{ $session->opened_at->format('d M Y, H:i') }}</td>
+                        <td>{{ format_shop_datetime($session->opened_at, null, 'd M Y, H:i') }}</td>
                         <td>{{ $session->openedBy?->name ?? '—' }}</td>
                         <td class="text-end">@npr($session->opening_cash)</td>
                         <td class="text-end">{{ $session->expected_cash ? format_npr($session->expected_cash) : '—' }}</td>

@@ -48,6 +48,7 @@ return [
     'confirm' => 'Confirm',
     'error_generic' => 'An unexpected error occurred. Please try again.',
     'select' => 'Select',
+    'select_reason' => 'Select reason',
     'all' => 'All',
     'no_records' => 'No records found.',
     'add_first_customer' => 'Add First Customer',

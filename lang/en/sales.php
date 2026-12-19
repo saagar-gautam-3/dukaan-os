@@ -60,7 +60,7 @@ return [
     'issued_on' => 'Issued On',
     'sold_by' => 'Sold By',
     'print_invoice' => 'Print Invoice',
-    'thermal_print' => 'Print (80mm)',
+    'thermal_print' => 'Print (:width mm)',
 
     // Returns
     'returns' => 'Returns',

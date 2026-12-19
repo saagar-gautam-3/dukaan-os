@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\RbacService;
 use App\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
@@ -93,7 +94,9 @@ class OwnerResetLinkTest extends TestCase
 
         // admin with 2FA
         $admin = $this->admin();
-        $this->get(route('platform.shops.owner-reset', $shop))->assertOk();
+        $this->get(route('platform.shops.owner-reset', $shop))
+            ->assertOk()
+            ->assertSee('name="current_password" id="current_password" autocomplete="current-password"', false);
     }
 
     public function test_reason_validation(): void
@@ -177,6 +180,11 @@ class OwnerResetLinkTest extends TestCase
         $content = $response->getContent();
         $link = $this->extractLink($content);
         $this->assertNotNull($link);
+        $this->assertStringContainsString('id="copy-reset-link"', $content);
+        $this->assertStringContainsString('aria-live="polite"', $content);
+        $this->assertStringContainsString('data-copy-success="'.e(__('platform.copied')).'"', $content);
+        $this->assertStringContainsString(__('platform.owner_reset_no_email_sent'), $content);
+        $this->assertStringNotContainsString(__('platform.owner_reset_emailed', ['email' => $owner->email]), $content);
 
         // Cache-Control no-store on final response
         $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
@@ -223,6 +231,28 @@ class OwnerResetLinkTest extends TestCase
         $this->assertTrue(in_array($second->getStatusCode(), [302, 422]));
         // should have error
         $second->assertSessionHasErrors();
+    }
+
+    public function test_result_confirms_email_only_when_reset_link_notification_was_sent(): void
+    {
+        [$shop, $owner] = $this->shopWithOwner();
+        $admin = $this->admin();
+        $admin->password = bcrypt('correct-password');
+        $admin->save();
+        config(['mail.default' => 'smtp']);
+        Notification::fake();
+
+        $this->actingAsPlatformAdmin($admin);
+
+        $response = $this->followingRedirects()->post(route('platform.shops.owner-reset.store', $shop), [
+            'reason' => 'Owner requested password reset',
+            'current_password' => 'correct-password',
+            'email_owner' => '1',
+        ]);
+
+        $response->assertOk();
+        $response->assertSee(__('platform.owner_reset_emailed', ['email' => $owner->email]));
+        $response->assertDontSee(__('platform.owner_reset_no_email_sent'));
     }
 
     public function test_link_fails_after_expiry(): void

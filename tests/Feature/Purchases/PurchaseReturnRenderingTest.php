@@ -83,6 +83,20 @@ class PurchaseReturnRenderingTest extends TestCase
         }
     }
 
+    public function test_empty_return_reason_is_rejected(): void
+    {
+        [$shop, $owner, $roles] = $this->setupShopAndOwner();
+        $d = $this->makePostedPurchase($shop);
+
+        $this->actingAs($owner)
+            ->withSession(['current_shop_id' => $shop->id])
+            ->post(route('purchases.return.store', $d['purchase']), [
+                'reason' => '',
+                'items' => [['purchase_item_id' => $d['item']->id, 'quantity' => '1.000']],
+            ])
+            ->assertSessionHasErrors('reason');
+    }
+
     public function test_return_detail_shows_translated_reason_once_without_question_runs(): void
     {
         foreach (['en', 'ne'] as $locale) {
@@ -193,6 +207,7 @@ class PurchaseReturnRenderingTest extends TestCase
         $response = $this->actingAs($owner)->withSession(['current_shop_id' => $shop->id])->get(route('purchases.show', $d['purchase']));
         $response->assertOk();
         $this->assertStringContainsString('PRET-TEST-001', $response->getContent());
+        $response->assertSeeInOrder([__('purchases.grand_total'), __('common.actions')]);
         $index = $this->actingAs($owner)->withSession(['current_shop_id' => $shop->id])->get(route('purchases.index'));
         $index->assertOk();
         $this->assertStringContainsString(__('purchases.returned'), $index->getContent());

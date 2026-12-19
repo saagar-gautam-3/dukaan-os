@@ -32,7 +32,7 @@
 
                         <div class="mb-3">
                             <label for="current_password" class="form-label">{{ __('platform.current_password') }}</label>
-                            <input type="password" name="current_password" id="current_password" class="form-control @error('current_password') is-invalid @enderror" required>
+                            <input type="password" name="current_password" id="current_password" autocomplete="current-password" class="form-control @error('current_password') is-invalid @enderror" required>
                             @error('current_password')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror

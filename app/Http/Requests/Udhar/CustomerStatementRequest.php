@@ -7,7 +7,9 @@ namespace App\Http\Requests\Udhar;
 use App\Tenancy\TenantContext;
 use Carbon\Carbon;
 use Closure;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Throwable;
 
 final class CustomerStatementRequest extends FormRequest
@@ -15,6 +17,23 @@ final class CustomerStatementRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function failedValidation(Validator $validator): void
+    {
+        if (! in_array($this->route()?->getName(), ['customers.statement', 'customers.statement.print'], true)) {
+            parent::failedValidation($validator);
+        }
+
+        $customer = $this->route('customer');
+        $errors = $validator->errors();
+
+        throw new HttpResponseException(
+            redirect()->route('customers.statement', ['customer' => $customer])
+                ->withInput($this->input())
+                ->withErrors($errors)
+                ->with('error', $errors->first()),
+        );
     }
 
     /**
