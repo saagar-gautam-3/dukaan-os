@@ -18,7 +18,7 @@
                 {{ __('purchases.purchase_date') }}: <span class="fw-medium text-dark">{{ $purchase->purchase_date?->format('Y-m-d') }}</span> &bull;
                 {{ __('purchases.created_by') }}: <span class="fw-medium text-dark">{{ $purchase->createdBy?->name ?? __('ui.system') }}</span>
                 @if($purchase->posted_at)
-                    &bull; {{ __('purchases.posted_at') }}: <span class="fw-medium text-dark">{{ $purchase->posted_at->format('Y-m-d H:i') }}</span>
+                    &bull; {{ __('purchases.posted_at') }}: <span class="fw-medium text-dark">{{ format_shop_datetime($purchase->posted_at, null) }}</span>
                 @endif
             </p>
         </div>
@@ -214,7 +214,7 @@
                     @foreach($purchase->returns as $r)
                     <tr>
                         <td>{{ $r->return_no }}</td>
-                        <td>{{ format_shop_datetime($r->processed_at, $purchase->shop->timezone, 'Y-m-d') }}</td>
+                        <td>{{ format_shop_datetime($r->processed_at, null, 'Y-m-d') }}</td>
                         <td class="text-end">@npr($r->total)</td>
                         <td class="text-end"><a href="{{ route('purchases.returns.show', [$purchase, $r]) }}" class="btn btn-sm btn-outline-info">{{ __('ui.view') }}</a></td>
                     </tr>

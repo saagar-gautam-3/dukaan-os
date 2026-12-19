@@ -21,7 +21,7 @@
                         <span class="badge bg-secondary-subtle text-secondary border">{{ __('sales.status_cancelled') }}</span>
                     @endif
                 </div>
-                <small class="text-muted">{{ __('sales.date') }}: {{ format_shop_datetime($sale->created_at, $sale->shop->timezone) }}</small>
+                <small class="text-muted">{{ __('sales.date') }}: {{ format_shop_datetime($sale->created_at, null) }}</small>
             </div>
         </div>
 
@@ -147,7 +147,7 @@
                                     {{ $alloc->payment->reference_number ?? '-' }}
                                 </td>
                                 <td class="small">
-                                    {{ $alloc->created_at->format('Y-m-d H:i') }}
+                                    {{ format_shop_datetime($alloc->created_at, null) }}
                                 </td>
                                 <td class="text-end fw-bold text-success">
                                     @npr($alloc->amount)
@@ -180,7 +180,7 @@
                             @foreach($sale->returns as $ret)
                             <tr>
                                 <td class="fw-bold">{{ $ret->return_no }}</td>
-                                <td class="small">{{ $ret->created_at->format('Y-m-d H:i') }}</td>
+                                <td class="small">{{ format_shop_datetime($ret->created_at, null) }}</td>
                                 <td class="text-muted small">{{ $ret->reason ?: '-' }}</td>
                                 <td class="text-end fw-bold text-danger">@npr($ret->total)</td>
                             </tr>

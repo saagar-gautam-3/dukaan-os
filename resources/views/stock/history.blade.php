@@ -92,7 +92,7 @@
                             @endphp
                             <tr>
                                 <td class="ps-3 text-muted small">
-                                    {{ $movement->created_at->format('Y-m-d H:i') }}
+                                    {{ format_shop_datetime($movement->created_at, null) }}
                                 </td>
                                 <td>{{ $movement->warehouse->name }}</td>
                                 <td>
@@ -139,7 +139,7 @@
                         </div>
                         <div class="d-flex justify-content-between align-items-center text-muted small">
                             <span><i class="bi bi-building me-1"></i>{{ $movement->warehouse->name }}</span>
-                            <span>{{ $movement->created_at->format('M d, H:i') }}</span>
+                            <span>{{ format_shop_datetime($movement->created_at, null, 'M d, H:i') }}</span>
                         </div>
                         @if($movement->notes)
                             <div class="mt-1 small text-muted bg-light p-1 rounded">

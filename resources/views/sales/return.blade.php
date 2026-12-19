@@ -10,7 +10,7 @@
         </a>
         <div>
             <h1 class="h3 fw-bold mb-0">{{ __('sales.return_sale') }}</h1>
-            <p class="text-muted small mb-0">{{ __('sales.invoice_label') }} {{ $sale->invoice_no }} | {{ __('sales.date_label') }} {{ $sale->created_at->format('Y-m-d') }}</p>
+            <p class="text-muted small mb-0">{{ __('sales.invoice_label') }} {{ $sale->invoice_no }} | {{ __('sales.date_label') }} {{ format_shop_datetime($sale->created_at, null, 'Y-m-d') }}</p>
         </div>
     </div>
 

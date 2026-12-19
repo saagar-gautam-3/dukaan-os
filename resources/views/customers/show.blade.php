@@ -12,7 +12,7 @@
             </a>
             <div>
                 <h1 class="h3 fw-bold mb-0">{{ $customer->name }}</h1>
-                <small class="text-muted">{{ __('ui.customer_since', ['date' => $customer->created_at->format('M Y')]) }}</small>
+                <small class="text-muted">{{ __('ui.customer_since', ['date' => format_shop_datetime($customer->created_at, null, 'M Y')]) }}</small>
             </div>
         </div>
         <div class="action-row d-flex gap-2">
@@ -242,7 +242,7 @@
                             @forelse($ledgerEntries as $entry)
                             <tr>
                                 <td>
-                                    <small>{{ $entry->created_at->format('Y-m-d H:i') }}</small>
+                                    <small>{{ format_shop_datetime($entry->created_at, null) }}</small>
                                 </td>
                                 <td>
                                     <span class="badge bg-light text-dark border">
@@ -323,7 +323,7 @@
                                         {{ $sale->invoice_no ?? __('sales.draft_invoice', ['id' => $sale->id]) }}
                                     </a>
                                 </td>
-                                <td>{{ $sale->created_at->format('Y-m-d') }}</td>
+                                <td>{{ format_shop_datetime($sale->created_at, null, 'Y-m-d') }}</td>
                                 <td class="text-end fw-bold">@npr($sale->grand_total)</td>
                                 <td class="text-end text-success">@npr($sale->paid_total)</td>
                                 <td class="text-end">
