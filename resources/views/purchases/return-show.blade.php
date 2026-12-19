@@ -10,7 +10,14 @@
     <style>
         body { font-family: 'Noto Sans Devanagari', 'Mukta', Arial, sans-serif; background:#f8f9fa; color:#212529; font-size:14px; }
         .invoice-box { max-width:800px; margin:20px auto; padding:30px; background:#fff; box-shadow:0 0 15px rgba(0,0,0,.05); border-radius:8px; }
-        @media print { @page { size:A4; margin:12mm; } body { background:#fff; margin:0; padding:0; } .no-print { display:none !important; } .invoice-box { max-width:100%; margin:0; padding:0; box-shadow:none; border-radius:0; } }
+        @media print {
+            @page { size:A4; margin:12mm; }
+            body { background:#fff; margin:0; padding:0; overflow-x:hidden; }
+            .no-print, .navbar, .sidebar, .btn, button { display:none !important; }
+            .invoice-box { width:100%; max-width:100%; margin:0; padding:0; overflow:hidden; box-shadow:none; border-radius:0; }
+            .table-responsive { overflow:visible !important; }
+            table { width:100%; }
+        }
     </style>
 </head>
 <body>

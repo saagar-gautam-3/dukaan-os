@@ -42,7 +42,7 @@
                             <td>{{ $item->product->name }}</td>
                             <td class="text-center">{{ $item->quantity }}</td>
                             <td class="text-center">{{ $alreadyReturned }}</td>
-                            <td class="text-center">{{ $returnable }}</td>
+                            <td class="text-center">@qty($returnable, $item->product->unit?->is_fractional)</td>
                             <td>
                                 <input type="number" step="0.001" min="0" max="{{ $returnable }}"
                                     name="items[{{ $index }}][quantity]"
@@ -63,6 +63,7 @@
         <div class="mb-3">
             <label class="form-label">{{ __('purchases.return_reason') }}</label>
             <select name="reason" class="form-select" style="min-height:44px;" required>
+                <option value="">{{ __('common.select_reason') }}</option>
                 @foreach(['damaged' => __('purchases.return_reason_damaged'), 'wrong_item' => __('purchases.return_reason_wrong_item'), 'expired' => __('purchases.return_reason_expired'), 'excess' => __('purchases.return_reason_excess'), 'other' => __('purchases.return_reason_other')] as $r => $label)
                     <option value="{{ $r }}" @selected(old('reason') === $r)>{{ $label }}</option>
                 @endforeach

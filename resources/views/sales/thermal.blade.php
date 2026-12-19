@@ -95,7 +95,7 @@
 </head>
 <body>
     <div class="print-btn-bar">
-        <button class="btn" onclick="window.print()">{{ __('sales.thermal_print') }}</button>
+        <button class="btn" onclick="window.print()">{{ __('sales.thermal_print', ['width' => $paperWidth]) }}</button>
     </div>
 
     <div class="receipt-container">

@@ -60,7 +60,7 @@ return [
     'issued_on' => 'जारी मिति',
     'sold_by' => 'बेचेको व्यक्ति',
     'print_invoice' => 'बिल छाप्नुहोस्',
-    'thermal_print' => 'थर्मल छाप (80mm)',
+    'thermal_print' => 'थर्मल छाप (:width mm)',
 
     // Returns
     'returns' => 'फिर्ता',

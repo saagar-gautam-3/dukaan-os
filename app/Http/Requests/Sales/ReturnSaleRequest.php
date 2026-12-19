@@ -19,7 +19,7 @@ class ReturnSaleRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'reason' => ['nullable', 'string', 'max:500'],
+            'reason' => ['required', 'string', 'max:500'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.sale_item_id' => ['required', 'integer', 'exists:sale_items,id'],
             'items.*.quantity' => ['required', 'numeric', 'min:0'],

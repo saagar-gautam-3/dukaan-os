@@ -34,7 +34,7 @@
                 @endCanRoute
                 @canRoute('sales.thermal', $sale)
                 <a href="{{ route('sales.thermal', $sale) }}" target="_blank" class="btn btn-outline-dark">
-                    <i class="bi bi-receipt me-1"></i> {{ __('sales.thermal_print') }}
+                    <i class="bi bi-receipt me-1"></i> {{ __('sales.thermal_print', ['width' => $sale->shop->settings['thermal_paper_width'] ?? '80']) }}
                 </a>
                 @endCanRoute
                 @canRoute('sales.return', $sale)

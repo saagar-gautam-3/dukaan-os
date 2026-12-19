@@ -35,4 +35,11 @@ final class NepaliValidationTest extends TestCase
         $nepali = require lang_path('ne/passwords.php');
         self::assertSame(array_keys($english), array_keys($nepali));
     }
+
+    public function test_nepali_locale_does_not_use_the_old_supplier_term(): void
+    {
+        foreach (File::allFiles(lang_path('ne')) as $file) {
+            self::assertStringNotContainsString('आपूर्तिकर्ता', $file->getContents(), $file->getRelativePathname());
+        }
+    }
 }
