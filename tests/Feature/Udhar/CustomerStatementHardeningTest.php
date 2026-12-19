@@ -143,6 +143,37 @@ final class CustomerStatementHardeningTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
+    public function test_invalid_html_statement_ranges_redirect_to_the_form_with_errors_and_input(): void
+    {
+        $params = ['from' => '2026-12-20', 'to' => '2026-12-10'];
+        $formUrl = route('customers.statement', ['customer' => $this->customer]);
+
+        foreach (['customers.statement', 'customers.statement.print'] as $routeName) {
+            $response = $this->actingAs($this->owner)
+                ->withSession(['current_shop_id' => $this->shop->id])
+                ->get(route($routeName, ['customer' => $this->customer] + $params));
+
+            $response->assertRedirect($formUrl);
+            $response->assertSessionHasErrors('to');
+            $response->assertSessionHas('error');
+            $response->assertSessionHas('_old_input.from', $params['from']);
+            $response->assertSessionHas('_old_input.to', $params['to']);
+        }
+    }
+
+    public function test_invalid_csv_statement_range_still_returns_unprocessable_json(): void
+    {
+        $this->actingAs($this->owner)
+            ->withSession(['current_shop_id' => $this->shop->id])
+            ->getJson(route('customers.statement.csv', [
+                'customer' => $this->customer,
+                'from' => '2026-12-20',
+                'to' => '2026-12-10',
+            ]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('to');
+    }
+
     public function test_statement_defaults_to_current_shop_local_month_when_no_params_are_given(): void
     {
         $response = $this->actingAs($this->owner)

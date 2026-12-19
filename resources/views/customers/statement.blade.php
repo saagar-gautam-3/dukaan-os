@@ -6,7 +6,7 @@
 <div class="container-fluid py-3">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
         <div class="d-flex align-items-center gap-3">
-            <a href="{{ route('customers.show', $customer) }}" class="btn btn-outline-secondary btn-sm">
+            <a href="{{ route('customers.show', $customer) }}" class="btn btn-outline-secondary btn-sm" aria-label="{{ __('common.back') }}">
                 <i class="bi bi-arrow-left"></i>
             </a>
             <div>
@@ -34,14 +34,14 @@
             <form method="GET" action="{{ route('customers.statement', $customer) }}" class="row g-2 align-items-end">
                 <div class="col-12 col-sm-6 col-md-3">
                     <label for="from" class="form-label fw-semibold">{{ __('udhar.statement_from') }}</label>
-                    <input type="date" id="from" name="from" value="{{ $from_date }}" class="form-control @error('from') is-invalid @enderror">
+                    <input type="date" id="from" name="from" value="{{ old('from', $from_date) }}" class="form-control @error('from') is-invalid @enderror">
                     @error('from')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col-12 col-sm-6 col-md-3">
                     <label for="to" class="form-label fw-semibold">{{ __('udhar.statement_to') }}</label>
-                    <input type="date" id="to" name="to" value="{{ $to_date }}" class="form-control @error('to') is-invalid @enderror">
+                    <input type="date" id="to" name="to" value="{{ old('to', $to_date) }}" class="form-control @error('to') is-invalid @enderror">
                     @error('to')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
