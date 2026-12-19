@@ -17,7 +17,7 @@ use Illuminate\Validation\ValidationException;
 class CreateOwnerPasswordResetLink
 {
     /**
-     * @return array{url: string, owner: User, expires_at: Carbon}
+     * @return array{url: string, owner: User, expires_at: Carbon, email_sent: bool}
      */
     public function execute(Shop $shop, User $actor, string $reason, bool $emailOwner = false): array
     {
@@ -48,9 +48,10 @@ class CreateOwnerPasswordResetLink
         $expiryMinutes = (int) config('auth.passwords.users.expire', 60);
 
         $url = '';
+        $emailSent = false;
         $expiresAt = now()->addMinutes($expiryMinutes);
 
-        DB::transaction(function () use ($owner, $shop, $actor, $reason, $emailOwner, &$url, $expiryMinutes, &$expiresAt): void {
+        DB::transaction(function () use ($owner, $shop, $actor, $reason, $emailOwner, &$url, $expiryMinutes, &$expiresAt, &$emailSent): void {
             $token = Password::broker()->createToken($owner);
 
             $url = route('password.reset', [
@@ -60,6 +61,7 @@ class CreateOwnerPasswordResetLink
 
             if ($emailOwner) {
                 $owner->notify(new ResetPasswordNotification($token));
+                $emailSent = true;
             }
 
             $expiresAt = now()->addMinutes($expiryMinutes);
@@ -77,6 +79,7 @@ class CreateOwnerPasswordResetLink
             'url' => $url,
             'owner' => $owner,
             'expires_at' => $expiresAt,
+            'email_sent' => $emailSent,
         ];
     }
 }
