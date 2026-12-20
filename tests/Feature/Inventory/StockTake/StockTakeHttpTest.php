@@ -161,6 +161,51 @@ final class StockTakeHttpTest extends TestCase
         ])->assertSessionHasErrors();
     }
 
+    public function test_show_renders_each_count_input_once_for_all_stock_take_items(): void
+    {
+        [$shop, $users] = $this->ownerContext();
+        $firstProduct = $this->stockTakeProduct($shop, ['sku' => 'COUNT-ONCE-1']);
+        $secondProduct = $this->stockTakeProduct($shop, ['sku' => 'COUNT-ONCE-2']);
+        $warehouse = $this->stockTakeWarehouse($shop);
+        $this->stockTakeWarehouseBalance($shop, $warehouse, $firstProduct, '10.000');
+        $this->stockTakeWarehouseBalance($shop, $warehouse, $secondProduct, '20.000');
+
+        $take = app(StartStockTake::class)->execute($shop, $users['Shop Owner'], [
+            'product_ids' => [$firstProduct->id, $secondProduct->id],
+        ]);
+        $items = $take->items()->get();
+        $this->assertCount(2, $items);
+
+        $content = (string) $this->get(route('stock-takes.show', $take))
+            ->assertOk()
+            ->getContent();
+
+        foreach ($items as $item) {
+            $field = 'name="counts['.$item->id.']"';
+            $this->assertSame(1, substr_count($content, $field), "Expected one rendered count field for stock take item {$item->id}.");
+        }
+    }
+
+    public function test_counts_save_round_trip_and_render_saved_value_on_reload(): void
+    {
+        [$shop, $users] = $this->ownerContext();
+        $product = $this->stockTakeProduct($shop);
+        $warehouse = $this->stockTakeWarehouse($shop);
+        $this->stockTakeWarehouseBalance($shop, $warehouse, $product, '10.000');
+        $take = app(StartStockTake::class)->execute($shop, $users['Shop Owner'], ['product_ids' => [$product->id]]);
+        $item = $take->items()->firstOrFail();
+
+        $this->post(route('stock-takes.counts.update', $take), [
+            'counts' => [$item->id => '12.500'],
+        ])->assertRedirect(route('stock-takes.show', $take));
+
+        $this->assertSame('12.500', (string) $item->fresh()->counted_qty);
+        $this->get(route('stock-takes.show', $take))
+            ->assertOk()
+            ->assertSee('name="counts['.$item->id.']"', false)
+            ->assertSee('value="12.500"', false);
+    }
+
     public function test_counts_reject_foreign_item_and_over_100_entries(): void
     {
         [$shop, $users, $memberships] = $this->ownerContext();
