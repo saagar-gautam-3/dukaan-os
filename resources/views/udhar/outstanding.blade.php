@@ -91,8 +91,8 @@
                         <i class="bi bi-funnel me-1"></i>{{ __('common.filter') }}
                     </button>
                     @if($search)
-                    <a href="{{ route('udhar.outstanding') }}" class="btn btn-outline-secondary">
-                        <i class="bi bi-x-circle"></i>
+                    <a href="{{ route('udhar.outstanding') }}" class="btn btn-outline-secondary" aria-label="{{ __('common.clear') }}" title="{{ __('common.clear') }}">
+                        <i class="bi bi-x-circle" aria-hidden="true"></i>
                     </a>
                     @endif
                 </div>
@@ -160,8 +160,8 @@
                                 </a>
                                 @endCanRoute
                                 @canRoute('customers.show', $customer)
-                                <a href="{{ route('customers.show', $customer) }}" class="btn btn-outline-secondary" title="{{ __('udhar.view_ledger') }}">
-                                    <i class="bi bi-journal-text"></i>
+                                <a href="{{ route('customers.show', $customer) }}" class="btn btn-outline-secondary" aria-label="{{ __('udhar.view_ledger') }}" title="{{ __('udhar.view_ledger') }}">
+                                    <i class="bi bi-journal-text" aria-hidden="true"></i>
                                 </a>
                                 @endCanRoute
                                 @canRoute('udhar.reminders.send', $customer)
@@ -172,8 +172,8 @@
                                 @endphp
                                 <form method="POST" action="{{ route('udhar.reminders.send', $customer) }}" class="d-inline" target="_blank">
                                     @csrf
-                                    <button type="submit" class="btn btn-outline-success btn-sm" @disabled(!$canRemind) title="{{ __('udhar.send_reminder') }}">
-                                        <i class="bi bi-whatsapp"></i>
+                                    <button type="submit" class="btn btn-outline-success btn-sm" @disabled(!$canRemind) aria-label="{{ __('udhar.send_reminder') }}" title="{{ __('udhar.send_reminder') }}">
+                                        <i class="bi bi-whatsapp" aria-hidden="true"></i>
                                     </button>
                                 </form>
                                 @if($lastReminder)

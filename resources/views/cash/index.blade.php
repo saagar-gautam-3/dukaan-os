@@ -76,8 +76,8 @@
                             @endif
                         </td>
                         <td>
-                            <a href="{{ route('cash.show', $session) }}" class="btn btn-sm btn-outline-secondary">
-                                <i class="bi bi-eye"></i>
+                            <a href="{{ route('cash.show', $session) }}" class="btn btn-sm btn-outline-secondary" aria-label="{{ __('cash.session_detail') }}" title="{{ __('cash.session_detail') }}">
+                                <i class="bi bi-eye" aria-hidden="true"></i>
                             </a>
                         </td>
                     </tr>

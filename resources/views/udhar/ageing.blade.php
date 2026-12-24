@@ -7,8 +7,8 @@
     <!-- Header -->
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
         <div class="d-flex align-items-center gap-3">
-            <a href="{{ route('udhar.outstanding') }}" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-arrow-left"></i>
+            <a href="{{ route('udhar.outstanding') }}" class="btn btn-outline-secondary btn-sm" aria-label="{{ __('common.back') }}" title="{{ __('common.back') }}">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
             </a>
             <div>
                 <h1 class="h3 fw-bold mb-0">
@@ -102,13 +102,13 @@
                         <td class="text-end">
                             <div class="btn-group btn-group-sm">
                                 @canRoute('udhar.collect', $customer)
-                                <a href="{{ route('udhar.collect', $customer) }}" class="btn btn-success" title="{{ __('udhar.collect_payment') }}">
-                                    <i class="bi bi-cash-stack"></i>
+                                <a href="{{ route('udhar.collect', $customer) }}" class="btn btn-success" aria-label="{{ __('udhar.collect_payment') }}" title="{{ __('udhar.collect_payment') }}">
+                                    <i class="bi bi-cash-stack" aria-hidden="true"></i>
                                 </a>
                                 @endCanRoute
                                 @canRoute('customers.show', $customer)
-                                <a href="{{ route('customers.show', $customer) }}" class="btn btn-outline-secondary" title="{{ __('udhar.view_ledger') }}">
-                                    <i class="bi bi-journal-text"></i>
+                                <a href="{{ route('customers.show', $customer) }}" class="btn btn-outline-secondary" aria-label="{{ __('udhar.view_ledger') }}" title="{{ __('udhar.view_ledger') }}">
+                                    <i class="bi bi-journal-text" aria-hidden="true"></i>
                                 </a>
                                 @endCanRoute
                                 @canRoute('udhar.reminders.send', $customer)
@@ -118,8 +118,8 @@
                                 @endphp
                                 <form method="POST" action="{{ route('udhar.reminders.send', $customer) }}" class="d-inline" target="_blank">
                                     @csrf
-                                    <button type="submit" class="btn btn-outline-success btn-sm" @disabled(!$canRemind) title="{{ __('udhar.send_reminder') }}">
-                                        <i class="bi bi-whatsapp"></i>
+                                    <button type="submit" class="btn btn-outline-success btn-sm" @disabled(!$canRemind) aria-label="{{ __('udhar.send_reminder') }}" title="{{ __('udhar.send_reminder') }}">
+                                        <i class="bi bi-whatsapp" aria-hidden="true"></i>
                                     </button>
                                 </form>
                                 @endCanRoute

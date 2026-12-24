@@ -65,8 +65,8 @@
                         <i class="bi bi-funnel me-1"></i>{{ __('products.filter') }}
                     </button>
                     @if(request()->hasAny(['search', 'category_id']))
-                        <a href="{{ route('products.index') }}" class="btn btn-outline-secondary" title="{{ __('products.reset') }}">
-                            <i class="bi bi-x-circle"></i>
+                        <a href="{{ route('products.index') }}" class="btn btn-outline-secondary" aria-label="{{ __('products.reset') }}" title="{{ __('products.reset') }}">
+                            <i class="bi bi-x-circle" aria-hidden="true"></i>
                         </a>
                     @endif
                 </div>
@@ -132,21 +132,21 @@
                                 <td class="text-end pe-3">
                                     <div class="btn-group btn-group-sm">
                                         @canRoute('stock.history', $product)
-                                        <a href="{{ route('stock.history', $product) }}" class="btn btn-outline-info" title="{{ __('inventory.stock_movements') }}">
-                                            <i class="bi bi-clock-history"></i>
+                                        <a href="{{ route('stock.history', $product) }}" class="btn btn-outline-info" aria-label="{{ __('inventory.stock_movements') }}" title="{{ __('inventory.stock_movements') }}">
+                                            <i class="bi bi-clock-history" aria-hidden="true"></i>
                                         </a>
                                         @endCanRoute
                                         @canRoute('products.edit', $product)
-                                        <a href="{{ route('products.edit', $product) }}" class="btn btn-outline-primary" title="{{ __('products.edit_product') }}">
-                                            <i class="bi bi-pencil"></i>
+                                        <a href="{{ route('products.edit', $product) }}" class="btn btn-outline-primary" aria-label="{{ __('products.edit_product') }}" title="{{ __('products.edit_product') }}">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i>
                                         </a>
                                         @endCanRoute
                                         @canRoute('products.destroy', $product)
                                         <form method="POST" action="{{ route('products.destroy', $product) }}" class="d-inline" onsubmit="return confirm(@json(__('ui.delete_product_confirmation', ['product' => $product->name])))">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-outline-danger" title="{{ __('common.delete') }}">
-                                                <i class="bi bi-trash"></i>
+                                            <button type="submit" class="btn btn-outline-danger" aria-label="{{ __('common.delete') }}" title="{{ __('common.delete') }}">
+                                                <i class="bi bi-trash" aria-hidden="true"></i>
                                             </button>
                                         </form>
                                         @endCanRoute
@@ -196,8 +196,8 @@
                                 </a>
                                 @endCanRoute
                                 @canRoute('products.edit', $product)
-                                <a href="{{ route('products.edit', $product) }}" class="btn btn-outline-primary btn-sm">
-                                    <i class="bi bi-pencil"></i>
+                                <a href="{{ route('products.edit', $product) }}" class="btn btn-outline-primary btn-sm" aria-label="{{ __('products.edit_product') }}" title="{{ __('products.edit_product') }}">
+                                    <i class="bi bi-pencil" aria-hidden="true"></i>
                                 </a>
                                 @endCanRoute
                             </div>

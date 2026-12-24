@@ -51,8 +51,8 @@
                         <i class="bi bi-funnel me-1"></i>{{ __('inventory.filter') }}
                     </button>
                     @if(request()->filled('warehouse_id'))
-                        <a href="{{ route('stock.history', $product) }}" class="btn btn-outline-secondary">
-                            <i class="bi bi-x-circle"></i>
+                        <a href="{{ route('stock.history', $product) }}" class="btn btn-outline-secondary" aria-label="{{ __('common.clear') }}" title="{{ __('common.clear') }}">
+                            <i class="bi bi-x-circle" aria-hidden="true"></i>
                         </a>
                     @endif
                 </div>

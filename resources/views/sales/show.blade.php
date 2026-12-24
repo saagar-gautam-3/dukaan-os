@@ -7,8 +7,8 @@
     <!-- Header -->
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
         <div class="d-flex align-items-center gap-3">
-            <a href="{{ route('sales.index') }}" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-arrow-left"></i>
+            <a href="{{ route('sales.index') }}" class="btn btn-outline-secondary btn-sm" aria-label="{{ __('common.back') }}" title="{{ __('common.back') }}">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
             </a>
             <div>
                 <div class="d-flex align-items-center gap-2">

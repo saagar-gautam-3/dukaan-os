@@ -7,8 +7,8 @@
     <!-- Header -->
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
         <div class="d-flex align-items-center gap-3">
-            <a href="{{ route('customers.index') }}" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-arrow-left"></i>
+            <a href="{{ route('customers.index') }}" class="btn btn-outline-secondary btn-sm" aria-label="{{ __('common.back') }}" title="{{ __('common.back') }}">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
             </a>
             <div>
                 <h1 class="h3 fw-bold mb-0">{{ $customer->name }}</h1>
@@ -198,8 +198,8 @@
                                 <td class="text-end text-success">@npr($sale->paid_total)</td>
                                 <td class="text-end fw-bold text-danger">@npr($due)</td>
                                 <td class="text-end">
-                                    <a href="{{ route('sales.show', $sale) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('ui.view_bill') }}">
-                                        <i class="bi bi-eye"></i>
+                                    <a href="{{ route('sales.show', $sale) }}" class="btn btn-sm btn-outline-secondary" aria-label="{{ __('ui.view_bill') }}" title="{{ __('ui.view_bill') }}">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
                                     </a>
                                 </td>
                             </tr>
@@ -340,8 +340,8 @@
                                     </span>
                                 </td>
                                 <td class="text-end">
-                                    <a href="{{ route('sales.show', $sale) }}" class="btn btn-sm btn-outline-secondary">
-                                        <i class="bi bi-eye"></i>
+                                    <a href="{{ route('sales.show', $sale) }}" class="btn btn-sm btn-outline-secondary" aria-label="{{ __('ui.view_bill') }}" title="{{ __('ui.view_bill') }}">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
                                     </a>
                                 </td>
                             </tr>

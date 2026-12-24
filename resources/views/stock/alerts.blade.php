@@ -111,8 +111,8 @@
                                 </td>
                                 <td class="text-end pe-3">
                                     <div class="btn-group btn-group-sm">
-                                        <a href="{{ route('stock.history', $product) }}" class="btn btn-outline-info" title="{{ __('inventory.history_btn') }}">
-                                            <i class="bi bi-clock-history"></i>
+                                        <a href="{{ route('stock.history', $product) }}" class="btn btn-outline-info" aria-label="{{ __('inventory.history_btn') }}" title="{{ __('inventory.history_btn') }}">
+                                            <i class="bi bi-clock-history" aria-hidden="true"></i>
                                         </a>
                                         @canRoute('purchases.create')
                                         <a href="{{ route('purchases.create') }}" class="btn btn-primary" title="{{ __('inventory.reorder_btn') }}">

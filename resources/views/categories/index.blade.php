@@ -84,8 +84,8 @@
                                                 @csrf
                                                 @method('PUT')
                                                 <input type="text" name="name" class="form-control form-control-sm" value="{{ $category->name }}" required style="max-width: 250px;">
-                                                <button type="submit" class="btn btn-sm btn-outline-secondary" title="{{ __('ui.save_name') }}">
-                                                    <i class="bi bi-check-lg"></i>
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="{{ __('ui.save_name') }}" title="{{ __('ui.save_name') }}">
+                                                    <i class="bi bi-check-lg" aria-hidden="true"></i>
                                                 </button>
                                             </form>
                                             @else
@@ -103,8 +103,8 @@
                                             <form method="POST" action="{{ route('categories.destroy', $category) }}" class="d-inline" onsubmit="return confirm(@json(__('ui.delete_category_confirmation', ['category' => $category->name])))">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="btn btn-outline-danger btn-sm" title="{{ __('common.delete') }}">
-                                                    <i class="bi bi-trash"></i>
+                                                <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="{{ __('common.delete') }}" title="{{ __('common.delete') }}">
+                                                    <i class="bi bi-trash" aria-hidden="true"></i>
                                                 </button>
                                             </form>
                                             @endCanRoute
@@ -131,8 +131,8 @@
                                     <form method="POST" action="{{ route('categories.destroy', $category) }}" class="d-inline" onsubmit="return confirm(@json(__('ui.delete_category_confirmation', ['category' => $category->name])))">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-outline-danger btn-sm">
-                                            <i class="bi bi-trash"></i>
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="{{ __('common.delete') }}" title="{{ __('common.delete') }}">
+                                            <i class="bi bi-trash" aria-hidden="true"></i>
                                         </button>
                                     </form>
                                     @endCanRoute

@@ -59,7 +59,7 @@
                 </div>
                 <div class="col-md-3 d-flex gap-2">
                     <button type="submit" class="btn btn-dark btn-sm"><i class="bi bi-funnel me-1"></i> {{ __('common.filter') }}</button>
-                    <a href="{{ route('expenses.index') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-x"></i></a>
+                    <a href="{{ route('expenses.index') }}" class="btn btn-outline-secondary btn-sm" aria-label="{{ __('common.clear') }}" title="{{ __('common.clear') }}"><i class="bi bi-x" aria-hidden="true"></i></a>
                 </div>
             </form>
         </div>
@@ -93,16 +93,16 @@
                         <td class="text-end fw-semibold">@npr($expense->amount)</td>
                         <td class="text-end">
                             @canRoute('expenses.edit', $expense)
-                            <a href="{{ route('expenses.edit', $expense) }}" class="btn btn-sm btn-outline-secondary">
-                                <i class="bi bi-pencil"></i>
+                            <a href="{{ route('expenses.edit', $expense) }}" class="btn btn-sm btn-outline-secondary" aria-label="{{ __('common.edit') }}" title="{{ __('common.edit') }}">
+                                <i class="bi bi-pencil" aria-hidden="true"></i>
                             </a>
                             @endCanRoute
                             @canRoute('expenses.destroy', $expense)
                             <form action="{{ route('expenses.destroy', $expense) }}" method="POST" class="d-inline"
                                   onsubmit="return confirm('{{ __('common.confirm_delete') }}')">
                                 @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger">
-                                    <i class="bi bi-trash"></i>
+                                <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="{{ __('common.delete') }}" title="{{ __('common.delete') }}">
+                                    <i class="bi bi-trash" aria-hidden="true"></i>
                                 </button>
                             </form>
                             @endCanRoute

@@ -37,8 +37,8 @@
                         <i class="bi bi-funnel me-1"></i>{{ __('ui.search') }}
                     </button>
                     @if(request()->filled('search'))
-                        <a href="{{ route('suppliers.index') }}" class="btn btn-outline-secondary">
-                            <i class="bi bi-x-circle"></i>
+                        <a href="{{ route('suppliers.index') }}" class="btn btn-outline-secondary" aria-label="{{ __('common.clear') }}" title="{{ __('common.clear') }}">
+                            <i class="bi bi-x-circle" aria-hidden="true"></i>
                         </a>
                     @endif
                 </div>
@@ -100,21 +100,21 @@
                                 <td class="text-end pe-3">
                                     <div class="btn-group btn-group-sm flex-wrap justify-content-end">
                                         @canRoute('suppliers.payments.create', $supplier)
-                                        <a href="{{ route('suppliers.payments.create', $supplier) }}" class="btn btn-outline-success" title="{{ __('suppliers.record_payment') }}" style="min-height:44px;">
-                                            <i class="bi bi-cash-coin"></i>
+                                        <a href="{{ route('suppliers.payments.create', $supplier) }}" class="btn btn-outline-success" aria-label="{{ __('suppliers.record_payment') }}" title="{{ __('suppliers.record_payment') }}" style="min-height:44px;">
+                                            <i class="bi bi-cash-coin" aria-hidden="true"></i>
                                         </a>
                                         @endCanRoute
                                         @canRoute('suppliers.edit', $supplier)
-                                        <a href="{{ route('suppliers.edit', $supplier) }}" class="btn btn-outline-primary" title="{{ __('ui.edit') }}">
-                                            <i class="bi bi-pencil"></i>
+                                        <a href="{{ route('suppliers.edit', $supplier) }}" class="btn btn-outline-primary" aria-label="{{ __('ui.edit') }}" title="{{ __('ui.edit') }}">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i>
                                         </a>
                                         @endCanRoute
                                         @canRoute('suppliers.destroy', $supplier)
                                         <form method="POST" action="{{ route('suppliers.destroy', $supplier) }}" class="d-inline" onsubmit="return confirm(@js(__('suppliers.confirm_delete', ['name' => $supplier->name])))">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-outline-danger" title="{{ __('common.delete') }}">
-                                                <i class="bi bi-trash"></i>
+                                            <button type="submit" class="btn btn-outline-danger" aria-label="{{ __('common.delete') }}" title="{{ __('common.delete') }}">
+                                                <i class="bi bi-trash" aria-hidden="true"></i>
                                             </button>
                                         </form>
                                         @endCanRoute
@@ -136,8 +136,8 @@
                                 <small class="text-muted">{{ $supplier->contact_person ?: __('suppliers.supplier') }}</small>
                             </div>
                             @if($supplier->phone)
-                                <a href="tel:{{ $supplier->phone }}" class="btn btn-sm btn-outline-success">
-                                    <i class="bi bi-telephone-fill"></i>
+                                <a href="tel:{{ $supplier->phone }}" class="btn btn-sm btn-outline-success" aria-label="{{ __('common.call') }}" title="{{ __('common.call') }}">
+                                    <i class="bi bi-telephone-fill" aria-hidden="true"></i>
                                 </a>
                             @endif
                         </div>

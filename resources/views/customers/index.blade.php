@@ -81,12 +81,12 @@
                         </td>
                         <td class="text-end">
                             <div class="btn-group btn-group-sm">
-                                <a href="{{ route('customers.show', $customer) }}" class="btn btn-outline-secondary" title="{{ __('ui.view_details') }}">
-                                    <i class="bi bi-eye"></i>
+                                <a href="{{ route('customers.show', $customer) }}" class="btn btn-outline-secondary" aria-label="{{ __('ui.view_details') }}" title="{{ __('ui.view_details') }}">
+                                    <i class="bi bi-eye" aria-hidden="true"></i>
                                 </a>
                                 @canRoute('customers.edit', $customer)
-                                <a href="{{ route('customers.edit', $customer) }}" class="btn btn-outline-secondary" title="{{ __('ui.edit') }}">
-                                    <i class="bi bi-pencil"></i>
+                                <a href="{{ route('customers.edit', $customer) }}" class="btn btn-outline-secondary" aria-label="{{ __('ui.edit') }}" title="{{ __('ui.edit') }}">
+                                    <i class="bi bi-pencil" aria-hidden="true"></i>
                                 </a>
                                 @endCanRoute
                             </div>

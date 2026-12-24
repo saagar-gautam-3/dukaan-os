@@ -133,8 +133,8 @@
                                     {{ __('ui.currency_symbol') }} 0.00
                                 </td>
                                 <td class="text-center pe-3">
-                                    <button type="button" class="btn btn-outline-danger btn-sm remove-row-btn" disabled>
-                                        <i class="bi bi-trash"></i>
+                                    <button type="button" class="btn btn-outline-danger btn-sm remove-row-btn" disabled aria-label="{{ __('purchases.remove_item') }}" title="{{ __('purchases.remove_item') }}">
+                                        <i class="bi bi-trash" aria-hidden="true"></i>
                                     </button>
                                 </td>
                             </tr>

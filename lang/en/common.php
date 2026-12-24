@@ -75,4 +75,6 @@ return [
     'total' => 'Total',
     'yes' => 'Yes',
     'no' => 'No',
+    'account_menu' => 'Account menu',
+    'call' => 'Call',
 ];

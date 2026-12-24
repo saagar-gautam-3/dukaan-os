@@ -1,7 +1,7 @@
 <header class="app-topbar">
     <div class="d-flex align-items-center gap-2 gap-lg-3 min-w-0">
-        <button class="btn btn-outline-secondary d-lg-none flex-shrink-0" type="button" id="sidebarToggle" aria-label="{{ __('common.toggle_sidebar') }}" aria-controls="appSidebar" aria-expanded="false">
-            <i class="bi bi-list fs-5"></i>
+        <button class="btn btn-outline-secondary d-lg-none flex-shrink-0" type="button" id="sidebarToggle" aria-label="{{ __('common.toggle_sidebar') }}" title="{{ __('common.toggle_sidebar') }}" aria-controls="appSidebar" aria-expanded="false">
+            <i class="bi bi-list fs-5" aria-hidden="true"></i>
         </button>
 
         @if (\App\Tenancy\TenantContext::has())
@@ -54,8 +54,8 @@
 
         <!-- User Dropdown -->
         <div class="dropdown">
-            <button class="btn btn-sm btn-light border dropdown-toggle d-flex align-items-center gap-2" type="button" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
-                <i class="bi bi-person-circle fs-5 text-secondary"></i>
+            <button class="btn btn-sm btn-light border dropdown-toggle d-flex align-items-center gap-2" type="button" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('common.account_menu') }}" title="{{ __('common.account_menu') }}">
+                <i class="bi bi-person-circle fs-5 text-secondary" aria-hidden="true"></i>
                 <span class="fw-medium d-none d-xl-inline text-truncate" style="max-width: 160px;">{{ auth()->user()->name }}</span>
             </button>
             <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="userMenu">

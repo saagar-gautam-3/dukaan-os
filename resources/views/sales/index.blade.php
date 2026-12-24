@@ -127,13 +127,13 @@
                         </td>
                         <td class="text-end">
                             <div class="btn-group btn-group-sm">
-                                <a href="{{ route('sales.show', $sale) }}" class="btn btn-outline-secondary" title="{{ __('ui.view_details') }}">
-                                    <i class="bi bi-eye"></i>
+                                <a href="{{ route('sales.show', $sale) }}" class="btn btn-outline-secondary" aria-label="{{ __('ui.view_details') }}" title="{{ __('ui.view_details') }}">
+                                    <i class="bi bi-eye" aria-hidden="true"></i>
                                 </a>
                                 @if($sale->isPosted())
                                 @canRoute('sales.invoice', $sale)
-                                <a href="{{ route('sales.invoice', $sale) }}" class="btn btn-outline-secondary" target="_blank" title="{{ __('sales.a4_invoice') }}">
-                                    <i class="bi bi-printer"></i>
+                                <a href="{{ route('sales.invoice', $sale) }}" class="btn btn-outline-secondary" target="_blank" aria-label="{{ __('sales.a4_invoice') }}" title="{{ __('sales.a4_invoice') }}">
+                                    <i class="bi bi-printer" aria-hidden="true"></i>
                                 </a>
                                 @endCanRoute
                                 @endif
