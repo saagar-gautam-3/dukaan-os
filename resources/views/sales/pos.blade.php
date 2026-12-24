@@ -3,7 +3,7 @@
 @section('title', __('sales.pos_title'))
 
 @section('content')
-<div class="pos-container" id="posApp">
+<div class="pos-container" id="posApp" data-add-to-cart-label="{{ __('sales.add_to_cart') }}" data-remove-item-label="{{ __('sales.remove_item') }}">
     <div class="row g-3">
         <!-- Left: Product Catalog & Search (Desktop 7 cols, Mobile 12 cols) -->
         <div class="col-lg-7 col-md-6 col-12 d-flex flex-column">
@@ -14,7 +14,7 @@
                         <input type="text" id="productSearchInput" class="form-control bg-light border-0" 
                                placeholder="{{ __('sales.search_products') }}" autofocus autocomplete="off">
                         <button class="btn btn-outline-secondary border-0" type="button" id="clearSearchBtn" aria-label="{{ __('common.clear') }}" title="{{ __('common.clear') }}">
-                            <i class="bi bi-x-circle"></i>
+                            <i class="bi bi-x-circle" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
@@ -53,8 +53,8 @@
                         <input type="text" id="customerSearchInput" class="form-control bg-white" 
                                placeholder="{{ __('sales.select_customer') }}" autocomplete="off">
                         <input type="hidden" id="selectedCustomerId" value="">
-                        <button class="btn btn-outline-secondary" type="button" id="clearCustomerBtn" title="{{ __('sales.walk_in') }}">
-                            <i class="bi bi-x"></i>
+                        <button class="btn btn-outline-secondary" type="button" id="clearCustomerBtn" aria-label="{{ __('sales.clear_customer') }}" title="{{ __('sales.clear_customer') }}">
+                            <i class="bi bi-x" aria-hidden="true"></i>
                         </button>
                     </div>
                     <div id="selectedCustomerBadge" class="mt-2 small text-primary fw-semibold d-none">
@@ -243,6 +243,9 @@
     const heldBillReplacePrompt = @json(__('sales.held_bill_replace_prompt'));
     const heldBillEmptyText = @json(__('sales.no_held_bills'));
     const heldCountLabel = @json(__('sales.held_bills'));
+    const posApp = document.getElementById('posApp');
+    const addToCartLabel = posApp.dataset.addToCartLabel;
+    const removeItemLabel = posApp.dataset.removeItemLabel;
 document.addEventListener('DOMContentLoaded', function () {
     const searchInput = document.getElementById('productSearchInput');
     const clearSearchBtn = document.getElementById('clearSearchBtn');
@@ -459,8 +462,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     </div>
                     <div class="d-flex justify-content-between align-items-center mt-auto">
                         <span class="fw-bold text-primary amount-nowrap">${currencySymbol} ${formatGrouped(price)}</span>
-                        <button type="button" class="btn btn-sm btn-primary py-0 px-2 add-to-cart-btn" ${escapeHtml(!inStock ? 'disabled' : '')}>
-                            <i class="bi bi-plus-lg"></i>
+                        <button type="button" class="btn btn-sm btn-primary py-0 px-2 add-to-cart-btn" ${escapeHtml(!inStock ? 'disabled' : '')} aria-label="${escapeHtml(addToCartLabel)}" title="${escapeHtml(addToCartLabel)}">
+                            <i class="bi bi-plus-lg" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
@@ -619,8 +622,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 <td class="text-end py-2 small amount-nowrap">${currencySymbol} ${formatGrouped(item.price)}</td>
                 <td class="text-end py-2 fw-bold text-dark small amount-nowrap">${currencySymbol} ${formatGrouped(scaledString(lineTotal, 2))}</td>
                 <td class="text-end py-2">
-                    <button class="btn btn-sm btn-link text-danger p-0 btn-remove-item" type="button">
-                        <i class="bi bi-x-circle-fill"></i>
+                    <button class="btn btn-sm btn-link text-danger p-0 btn-remove-item" type="button" aria-label="${escapeHtml(removeItemLabel)}" title="${escapeHtml(removeItemLabel)}">
+                        <i class="bi bi-x-circle-fill" aria-hidden="true"></i>
                     </button>
                 </td>
             `;

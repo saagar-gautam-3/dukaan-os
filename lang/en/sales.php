@@ -148,4 +148,6 @@ return [
     'no_held_bills' => 'No held bills.',
     'confirm_delete_held_bill' => 'Delete this held bill?',
     'resume' => 'Resume',
+    'add_to_cart' => 'Add to cart',
+    'clear_customer' => 'Clear customer',
 ];

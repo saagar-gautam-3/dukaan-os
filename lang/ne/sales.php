@@ -148,4 +148,6 @@ return [
     'no_held_bills' => 'कुनै होल्ड बिल छैन।',
     'confirm_delete_held_bill' => 'यो होल्ड बिल मेटाउने?',
     'resume' => 'ब्युँताउनुहोस्',
+    'add_to_cart' => 'कार्टमा थप्नुहोस्',
+    'clear_customer' => 'ग्राहक हटाउनुहोस्',
 ];
