@@ -54,8 +54,8 @@
                         <i class="bi bi-funnel me-1"></i>{{ __('common.filter') }}
                     </button>
                     @if(request()->hasAny(['search', 'supplier_id', 'status']))
-                        <a href="{{ route('purchases.index') }}" class="btn btn-outline-secondary">
-                            <i class="bi bi-x-circle"></i>
+                        <a href="{{ route('purchases.index') }}" class="btn btn-outline-secondary" aria-label="{{ __('common.clear') }}" title="{{ __('common.clear') }}">
+                            <i class="bi bi-x-circle" aria-hidden="true"></i>
                         </a>
                     @endif
                 </div>
@@ -113,8 +113,8 @@
                                 </td>
                                 <td class="text-end pe-3">
                                     <div class="btn-group btn-group-sm">
-                                        <a href="{{ route('purchases.show', $purchase) }}" class="btn btn-outline-info" title="{{ __('ui.view') }}">
-                                            <i class="bi bi-eye"></i>
+                                        <a href="{{ route('purchases.show', $purchase) }}" class="btn btn-outline-info" aria-label="{{ __('ui.view') }}" title="{{ __('ui.view') }}">
+                                            <i class="bi bi-eye" aria-hidden="true"></i>
                                         </a>
                                         @if(! $isPosted)
                                         @canRoute('purchases.post', $purchase)
@@ -129,8 +129,8 @@
                                         <form method="POST" action="{{ route('purchases.destroy', $purchase) }}" class="d-inline" onsubmit="return confirm('{{ __('purchases.confirm_delete') }}')">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-outline-danger" title="{{ __('common.delete') }}">
-                                                <i class="bi bi-trash"></i>
+                                            <button type="submit" class="btn btn-outline-danger" aria-label="{{ __('common.delete') }}" title="{{ __('common.delete') }}">
+                                                <i class="bi bi-trash" aria-hidden="true"></i>
                                             </button>
                                         </form>
                                         @endCanRoute
