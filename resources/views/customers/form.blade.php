@@ -5,8 +5,8 @@
 @section('content')
 <div class="container-fluid py-3">
     <div class="d-flex align-items-center gap-3 mb-4">
-        <a href="{{ isset($customer) ? route('customers.show', $customer) : route('customers.index') }}" class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-arrow-left"></i>
+        <a href="{{ isset($customer) ? route('customers.show', $customer) : route('customers.index') }}" class="btn btn-outline-secondary btn-sm" aria-label="{{ __('common.back') }}" title="{{ __('common.back') }}">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
         </a>
         <h1 class="h3 fw-bold mb-0">{{ isset($customer) ? __('ui.edit_customer_title', ['name' => $customer->name]) : __('sales.new_customer') }}</h1>
     </div>
