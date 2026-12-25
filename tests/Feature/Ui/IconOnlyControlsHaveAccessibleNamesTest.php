@@ -39,6 +39,7 @@ final class IconOnlyControlsHaveAccessibleNamesTest extends TestCase
         $this->actingAs($owner)->withSession(['current_shop_id' => $shop->id]);
 
         $routes = [
+            'dashboard',
             'sales.index',
             'products.index',
             'customers.index',
@@ -71,8 +72,7 @@ final class IconOnlyControlsHaveAccessibleNamesTest extends TestCase
                     continue;
                 }
 
-                $visible = trim(html_entity_decode(strip_tags($inner), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-                if ($visible !== '') {
+                if ($this->hasVisibleTextAtEveryBreakpoint($inner)) {
                     continue;
                 }
 
@@ -83,5 +83,75 @@ final class IconOnlyControlsHaveAccessibleNamesTest extends TestCase
 
             $this->assertGreaterThan(0, $checked, 'No <a>/<button> controls were inspected on '.$name);
         }
+    }
+
+    public function test_responsive_hidden_text_is_detected(): void
+    {
+        $this->assertFalse($this->hasVisibleTextAtEveryBreakpoint(
+            '<i class="bi bi-gear"></i><span class="d-none d-sm-inline">Settings</span>'
+        ));
+        $this->assertFalse($this->hasVisibleTextAtEveryBreakpoint(
+            '<i class="bi bi-gear"></i><span class="d-sm-none">Settings</span>'
+        ));
+        $this->assertTrue($this->hasVisibleTextAtEveryBreakpoint(
+            '<i class="bi bi-gear"></i><span>Settings</span>'
+        ));
+        $this->assertTrue($this->hasVisibleTextAtEveryBreakpoint(
+            '<span class="d-none d-sm-inline">Settings</span><span class="d-sm-none">Settings</span>'
+        ));
+    }
+
+    private function hasVisibleTextAtEveryBreakpoint(string $html): bool
+    {
+        $document = new \DOMDocument;
+        $document->loadHTML(
+            '<!doctype html><html><head><meta charset="utf-8"></head><body><div>'.$html.'</div></body></html>',
+            LIBXML_NOERROR | LIBXML_NOWARNING
+        );
+        $xpath = new \DOMXPath($document);
+        $breakpoints = ['' => 0, 'sm' => 1, 'md' => 2, 'lg' => 3, 'xl' => 4, 'xxl' => 5];
+
+        foreach (array_values($breakpoints) as $viewport) {
+            $found = false;
+            foreach ($xpath->query('//body//text()') as $text) {
+                if (trim($text->textContent) === '') {
+                    continue;
+                }
+
+                $visible = true;
+                for ($element = $text->parentNode; $element instanceof \DOMElement; $element = $element->parentNode) {
+                    if ($element->hasAttribute('hidden') || $element->getAttribute('aria-hidden') === 'true') {
+                        $visible = false;
+                        break;
+                    }
+
+                    $display = 'inline';
+                    $priority = -1;
+                    foreach (preg_split('/\s+/', $element->getAttribute('class')) ?: [] as $class) {
+                        if (preg_match('/^d-(?:(sm|md|lg|xl|xxl)-)?(none|inline|inline-block|block|flex|inline-flex|grid|inline-grid|table|table-row|table-cell)$/', $class, $match) !== 1) {
+                            continue;
+                        }
+                        $level = $breakpoints[$match[1] ?? ''];
+                        if ($level <= $viewport && $level > $priority) {
+                            $priority = $level;
+                            $display = $match[2];
+                        }
+                    }
+                    if ($display === 'none') {
+                        $visible = false;
+                        break;
+                    }
+                }
+                if ($visible) {
+                    $found = true;
+                    break;
+                }
+            }
+            if (! $found) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

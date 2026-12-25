@@ -25,8 +25,8 @@
             </a>
             @endCanRoute
             @canRoute('settings.shop')
-            <a href="{{ route('settings.shop') }}" class="btn btn-outline-secondary d-flex align-items-center gap-1">
-                <i class="bi bi-gear"></i>
+            <a href="{{ route('settings.shop') }}" class="btn btn-outline-secondary d-flex align-items-center gap-1" aria-label="{{ __('common.nav.settings') }}">
+                <i class="bi bi-gear" aria-hidden="true"></i>
                 <span class="d-none d-sm-inline">{{ __('common.nav.settings') }}</span>
             </a>
             @endCanRoute
