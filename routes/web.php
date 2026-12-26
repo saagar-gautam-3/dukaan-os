@@ -50,7 +50,15 @@ Route::get('/locale/{locale}', function (Request $request, string $locale) {
         cookie()->queue('locale', $locale, 60 * 24 * 365);
     }
 
-    return back();
+    $previous = url()->previous();
+    $previousHost = parse_url($previous, PHP_URL_HOST);
+    $previousPath = parse_url($previous, PHP_URL_PATH);
+    $appHost = parse_url(url('/'), PHP_URL_HOST);
+
+    $unsafePrevious = (is_string($previousHost) && $previousHost !== $appHost)
+        || (is_string($previousPath) && str_starts_with($previousPath, '/locale/'));
+
+    return redirect()->to($unsafePrevious ? route('dashboard') : $previous);
 })->name('locale.switch');
 
 // Guest Authentication Routes

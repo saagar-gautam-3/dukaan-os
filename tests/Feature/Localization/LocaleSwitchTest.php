@@ -45,4 +45,42 @@ class LocaleSwitchTest extends TestCase
         $this->actingAs($user)->get('/');
         $this->assertEquals('en', app()->getLocale());
     }
+
+    public function test_locale_referer_redirects_to_dashboard_instead_of_looping(): void
+    {
+        $user = User::factory()->create(['locale' => 'ne']);
+
+        $response = $this->actingAs($user)
+            ->withHeader('Referer', '/locale/en')
+            ->get(route('locale.switch', 'en'));
+
+        $response->assertRedirect(route('dashboard'));
+        $response->assertSessionHas('locale', 'en');
+        $response->assertCookie('locale', 'en');
+        $this->assertSame('en', $user->refresh()->locale);
+    }
+
+    public function test_same_host_referer_redirects_back_to_previous_page(): void
+    {
+        $user = User::factory()->create(['locale' => 'ne']);
+
+        $response = $this->actingAs($user)
+            ->withHeader('Referer', '/products')
+            ->get(route('locale.switch', 'en'));
+
+        $response->assertRedirect('/products');
+        $response->assertSessionHas('locale', 'en');
+        $response->assertCookie('locale', 'en');
+        $this->assertSame('en', $user->refresh()->locale);
+    }
+
+    public function test_external_referer_redirects_to_dashboard(): void
+    {
+        $response = $this->withHeader('Referer', 'https://evil.example.com/products')
+            ->get(route('locale.switch', 'ne'));
+
+        $response->assertRedirect(route('dashboard'));
+        $response->assertSessionHas('locale', 'ne');
+        $response->assertCookie('locale', 'ne');
+    }
 }
