@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'सप्लायरहरू (Suppliers)',
+    'title' => 'सप्लायरहरू',
     'record_payment' => 'भुक्तानी रेकर्ड गर्नुहोस्',
     'outstanding_balance' => 'बाँकी रकम',
     'payment_amount' => 'भुक्तानी रकम',

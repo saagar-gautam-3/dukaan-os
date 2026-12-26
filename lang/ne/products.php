@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'सामानहरू (Products)',
+    'title' => 'सामानहरू',
     'subtitle' => 'पसलका सामान, मूल्य र मौज्दात सीमा व्यवस्थापन गर्नुहोस्',
     'add_product' => 'नयाँ सामान थप्नुहोस्',
     'edit_product' => 'सामान सच्याउनुहोस्',

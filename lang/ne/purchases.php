@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'खरिद (Purchases)',
+    'title' => 'खरिद',
     'subtitle' => 'सप्लायरबाट सामान खरिद, बिल दाखिला र मौज्दात प्रविष्टि',
     'create_purchase' => 'नयाँ खरिद प्रविष्टि',
     'purchase_no' => 'खरिद / बिल नं.',
