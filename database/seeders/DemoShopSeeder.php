@@ -100,6 +100,10 @@ class DemoShopSeeder extends Seeder
                 ]
             );
 
+            if ($user->email_verified_at === null) {
+                $user->forceFill(['email_verified_at' => now()])->save();
+            }
+
             /** @var Role $role */
             $role = $roles[$staff['role']];
 
