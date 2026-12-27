@@ -130,4 +130,23 @@ class NepaliNumber
 
         return $formatted;
     }
+
+    /**
+     * Significant decimal places needed to display a quantity without trailing zeros.
+     * Whole values return 0 even when the product uses a fractional unit.
+     */
+    public static function quantityDecimals(int|string|null $quantity, bool $isFractional = false): int
+    {
+        if (! $isFractional) {
+            return 0;
+        }
+
+        $raw = trim((string) $quantity);
+        $dot = strpos($raw, '.');
+        if ($dot === false) {
+            return 0;
+        }
+
+        return min(3, strlen(rtrim(substr($raw, $dot + 1), '0')));
+    }
 }

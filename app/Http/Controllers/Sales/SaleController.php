@@ -284,7 +284,7 @@ class SaleController extends Controller
     {
         $this->authorize('view', $sale);
 
-        $this->querySaleDetails->invoice($sale);
+        $sale = $this->querySaleDetails->invoice($sale);
 
         return view('sales.invoice', compact('sale'));
     }

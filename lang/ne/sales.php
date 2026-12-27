@@ -55,7 +55,7 @@ return [
 
     // Invoice
     'invoice' => 'बिल',
-    'bill_to' => 'खाता',
+    'bill_to' => 'ग्राहक',
     'seller' => 'विक्रेता',
     'issued_on' => 'जारी मिति',
     'sold_by' => 'बेचेको व्यक्ति',

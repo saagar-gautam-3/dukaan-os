@@ -20,6 +20,6 @@ final class QuerySaleDetails
 
     public function invoice(Sale $sale): Sale
     {
-        return $sale->load(['items.product.unit', 'customer', 'shop']);
+        return $sale->load(['items.product.unit', 'customer', 'shop', 'postedBy']);
     }
 }
