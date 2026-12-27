@@ -340,6 +340,81 @@ class CustomerAndPosTest extends TestCase
         $resThermal->assertDontSee('fonts.googleapis.com');
     }
 
+    public function test_invoice_polish_for_posted_and_draft_sales_in_en_and_ne(): void
+    {
+        $fractionalUnit = Unit::firstOrCreate(['symbol' => 'bag'], [
+            'name' => 'Bag',
+            'is_fractional' => true,
+        ]);
+
+        $product = Product::factory()->create([
+            'shop_id' => $this->shop->id,
+            'category_id' => $this->category->id,
+            'unit_id' => $fractionalUnit->id,
+            'name' => 'Rice',
+            'selling_price' => '120.00',
+            'track_stock' => false,
+        ]);
+
+        foreach (['en', 'ne'] as $locale) {
+            $this->cashier->update(['locale' => $locale]);
+
+            $sale = app(CreateSale::class)->handle([
+                'warehouse_id' => $this->warehouse->id,
+                'items' => [
+                    ['product_id' => $product->id, 'quantity' => '1.000', 'unit_price' => '120.00'],
+                    ['product_id' => $product->id, 'quantity' => '1.500', 'unit_price' => '120.00'],
+                ],
+            ]);
+
+            $posted = app(PostSale::class)->handle($sale, $this->cashier->id, [
+                'payment_method' => 'cash',
+                'payment_amount' => '300.00',
+            ]);
+
+            $one = $locale === 'ne' ? '१' : '1';
+            $oneHalf = $locale === 'ne' ? '१.५' : '1.5';
+            $billTo = $locale === 'ne' ? 'ग्राहक:' : 'Bill To:';
+            $staffFallback = $locale === 'ne' ? 'कर्मचारी' : 'Staff';
+            $draftLabel = $locale === 'ne' ? 'मस्यौदा' : 'Draft';
+            $postedLabel = $locale === 'ne' ? 'पोस्ट भएको' : 'Posted';
+
+            $resPosted = $this->actingAs($this->cashier)
+                ->withSession(['current_shop_id' => $this->shop->id, 'locale' => $locale])
+                ->get("/sales/{$posted->id}/invoice");
+
+            $resPosted->assertOk()
+                ->assertSee($this->cashier->name)
+                ->assertDontSee($staffFallback)
+                ->assertSee($one.' bag')
+                ->assertSee($oneHalf.' bag')
+                ->assertDontSee('.000')
+                ->assertSee($billTo)
+                ->assertDontSee($postedLabel)
+                ->assertDontSee($draftLabel);
+
+            $draft = app(CreateSale::class)->handle([
+                'warehouse_id' => $this->warehouse->id,
+                'items' => [
+                    ['product_id' => $product->id, 'quantity' => '1.000', 'unit_price' => '120.00'],
+                    ['product_id' => $product->id, 'quantity' => '1.500', 'unit_price' => '120.00'],
+                ],
+            ]);
+
+            $resDraft = $this->actingAs($this->cashier)
+                ->withSession(['current_shop_id' => $this->shop->id, 'locale' => $locale])
+                ->get("/sales/{$draft->id}/invoice");
+
+            $resDraft->assertOk()
+                ->assertSee($one.' bag')
+                ->assertSee($oneHalf.' bag')
+                ->assertDontSee('.000')
+                ->assertSee($billTo)
+                ->assertSee($draftLabel)
+                ->assertDontSee($postedLabel);
+        }
+    }
+
     public function test_payment_method_enum_labels_are_translated(): void
     {
         $expected = [

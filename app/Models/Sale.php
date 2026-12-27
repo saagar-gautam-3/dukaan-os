@@ -94,6 +94,13 @@ class Sale extends Model
         return $this->belongsTo(Warehouse::class);
     }
 
+    public function postedBy(): BelongsTo
+    {
+        // Users are global (not tenant-scoped); bypass any global scopes so the
+        // poster is always resolvable from sales.posted_by.
+        return $this->belongsTo(User::class, 'posted_by')->withoutGlobalScopes();
+    }
+
     public function items(): HasMany
     {
         return $this->hasMany(SaleItem::class);

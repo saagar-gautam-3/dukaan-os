@@ -121,9 +121,11 @@
                 @endif
             </div>
             <div class="col-6 text-end">
-                <div class="badge bg-{{ $sale->isPosted() ? 'success' : 'warning' }}-subtle text-{{ $sale->isPosted() ? 'success' : 'warning' }} fs-6 px-3 py-2 border">
-                    {{ $sale->isPosted() ? __('sales.status_posted') : __('sales.status_draft') }}
-                </div>
+                @if($sale->isDraft())
+                    <div class="badge bg-warning-subtle text-warning fs-6 px-3 py-2 border">
+                        {{ __('sales.status_draft') }}
+                    </div>
+                @endif
             </div>
         </div>
 
@@ -150,7 +152,7 @@
                             @endif
                         </td>
                         <td class="text-center fw-semibold">
-                            @qty($item->quantity, $item->product->unit?->is_fractional) {{ $item->product->unit?->symbol }}
+                            @qty($item->quantity, \App\Support\NepaliNumber::quantityDecimals($item->quantity, $item->product->unit?->is_fractional)) {{ $item->product->unit?->symbol }}
                         </td>
                         <td class="text-end">
                             @npr($item->unit_price)

@@ -73,7 +73,7 @@
                     <tr>
                         <td class="text-muted">{{ $idx + 1 }}</td>
                         <td class="fw-bold text-dark">{{ $item->product->name }}</td>
-                        <td class="text-center fw-semibold">{{ $item->quantity }}</td>
+                        <td class="text-center fw-semibold">@qty($item->quantity, \App\Support\NepaliNumber::quantityDecimals($item->quantity, $item->product->unit?->is_fractional))</td>
                         <td class="text-end">@npr($item->unit_cost)</td>
                         <td class="text-end fw-bold">@npr($item->return_amount)</td>
                     </tr>
