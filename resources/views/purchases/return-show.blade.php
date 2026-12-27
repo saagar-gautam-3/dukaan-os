@@ -4,9 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $purchaseReturn->return_no }} - {{ $purchase->shop->name }}</title>
-    @vite(['resources/scss/print.scss'])
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    @vite(['resources/scss/standalone.scss'])
     <style>
         body { font-family: 'Noto Sans Devanagari', 'Mukta', Arial, sans-serif; background:#f8f9fa; color:#212529; font-size:14px; }
         .invoice-box { max-width:800px; margin:20px auto; padding:30px; background:#fff; box-shadow:0 0 15px rgba(0,0,0,.05); border-radius:8px; }
