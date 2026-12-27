@@ -1,0 +1,12 @@
+// Standalone document/print stylesheet.
+// Minimal entry for self-contained print views: Bootstrap + icons + Devanagari fonts only.
+// No app layout overrides, so Bootstrap defaults match the previous CDN look.
+@use 'bootstrap/scss/bootstrap';
+
+$bootstrap-icons-font-dir: 'bootstrap-icons/font/fonts';
+@import 'bootstrap-icons/font/bootstrap-icons';
+
+@import '@fontsource/noto-sans-devanagari/400.css';
+@import '@fontsource/noto-sans-devanagari/500.css';
+@import '@fontsource/noto-sans-devanagari/600.css';
+@import '@fontsource/noto-sans-devanagari/700.css';

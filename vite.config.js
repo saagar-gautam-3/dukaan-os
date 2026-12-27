@@ -21,6 +21,7 @@ export default defineConfig({
             input: [
                 'resources/scss/app.scss',
                 'resources/scss/print.scss',
+                'resources/scss/standalone.scss',
                 'resources/js/app.js',
                 'resources/js/money.js',
             ],
