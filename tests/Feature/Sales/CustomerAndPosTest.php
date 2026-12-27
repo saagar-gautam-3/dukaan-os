@@ -324,7 +324,8 @@ class CustomerAndPosTest extends TestCase
         $resA4->assertSee($posted->invoice_no);
         $resA4->assertSee('Juice');
         $resA4->assertSee('धन्यवाद');
-        $resA4->assertSee('/build/assets/print-');
+        $resA4->assertSee('/build/assets/standalone-');
+        $resA4->assertDontSee('cdn.jsdelivr.net');
 
         // Thermal 80mm view
         $resThermal = $this->actingAs($this->cashier)
