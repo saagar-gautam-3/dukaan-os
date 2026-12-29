@@ -75,13 +75,20 @@ class PlatformAdminTest extends TestCase
         $this->artisan('platform:create-admin', [
             '--name' => 'Operator',
             '--email' => 'operator@example.com',
-        ])->expectsQuestion('Password', 'secret123')
+        ])->expectsQuestion('Password (min 12 characters)', 'secret123456')
             ->assertExitCode(0);
 
         $user = User::where('email', 'operator@example.com')->first();
         $this->assertNotNull($user);
         $this->assertTrue($user->is_platform_admin);
         $this->assertNotNull($user->email_verified_at);
+
+        $this->assertDatabaseHas('audit_logs', [
+            'event' => 'platform.admin_created',
+            'auditable_type' => $user->getMorphClass(),
+            'auditable_id' => $user->id,
+            'user_id' => null,
+        ]);
     }
 
     public function test_reactivation_restores_access(): void

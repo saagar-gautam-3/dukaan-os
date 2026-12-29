@@ -78,7 +78,7 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect(route('shops.picker'));
     }
 
-    public function test_platform_admin_without_shops_lands_on_platform_shops_after_login(): void
+    public function test_platform_admin_without_shops_is_rejected_from_shop_login(): void
     {
         $admin = User::factory()->create([
             'email' => 'platform-empty@example.com',
@@ -87,17 +87,20 @@ class AuthenticationTest extends TestCase
             'is_platform_admin' => true,
         ]);
 
-        $response = $this->post('/login', [
+        $response = $this->from('/login')->post('/login', [
             'email' => $admin->email,
             'password' => 'password123',
         ]);
 
-        $response->assertRedirect(route('platform.shops.index'));
-        $this->get('/dashboard')->assertRedirect(route('platform.shops.index'));
-        $this->get('/shops/picker')->assertRedirect(route('platform.shops.index'));
+        $response->assertRedirect('/login');
+        $response->assertSessionHasErrors([
+            'email' => trans('auth.failed'),
+        ]);
+        $this->assertGuest();
+        $this->assertNull(session('current_shop_id'));
     }
 
-    public function test_platform_admin_with_shop_keeps_picker_flow_and_sees_platform_link(): void
+    public function test_platform_admin_with_shop_keeps_shop_login_flow(): void
     {
         $admin = User::factory()->create([
             'email' => 'platform-shop@example.com',
@@ -118,6 +121,8 @@ class AuthenticationTest extends TestCase
         ]);
 
         $response->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($admin);
+        $this->assertSame($shop->id, session('current_shop_id'));
         $this->get('/shops/picker')
             ->assertOk()
             ->assertSee(route('platform.shops.index'))

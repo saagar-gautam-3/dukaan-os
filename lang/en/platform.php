@@ -115,5 +115,6 @@ return [
         'platform_2fa_recovery_regenerated' => 'Recovery codes regenerated',
         'platform_2fa_reset' => 'Two-factor reset',
         'platform_owner_reset_link_created' => 'Owner password reset link created',
+        'platform_admin_created' => 'Platform admin created',
     ],
 ];

@@ -61,8 +61,8 @@ class OwnerResetLinkTest extends TestCase
         [$shop] = $this->shopWithOwner();
 
         // anonymous
-        $this->get(route('platform.shops.owner-reset', $shop))->assertRedirect('/login');
-        $this->post(route('platform.shops.owner-reset.store', $shop), ['reason' => 'valid reason here', 'current_password' => 'x'])->assertRedirect('/login');
+        $this->get(route('platform.shops.owner-reset', $shop))->assertRedirect(route('admin.login'));
+        $this->post(route('platform.shops.owner-reset.store', $shop), ['reason' => 'valid reason here', 'current_password' => 'x'])->assertRedirect(route('admin.login'));
 
         // shop owner
         TenantContext::setShop($shop);

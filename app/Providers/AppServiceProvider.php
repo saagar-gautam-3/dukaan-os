@@ -36,6 +36,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 use function Sentry\configureScope;
 
@@ -83,6 +84,14 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('register', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)
             ->by($request->ip())
+            ->response(fn (Request $request, array $headers) => response()->view(
+                'errors.rate-limited',
+                ['message' => __('auth.rate_limited')],
+                429,
+                $headers,
+            )));
+        RateLimiter::for('admin-login', fn (Request $request) => Limit::perMinute(5)
+            ->by(Str::transliterate(Str::lower((string) $request->input('email')).'|'.$request->ip()))
             ->response(fn (Request $request, array $headers) => response()->view(
                 'errors.rate-limited',
                 ['message' => __('auth.rate_limited')],

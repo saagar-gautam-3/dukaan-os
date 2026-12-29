@@ -114,8 +114,8 @@ class PlatformDetailAuditTest extends TestCase
         auth()->logout();
         $this->flushSession();
 
-        $this->get(route('platform.shops.show', $shop))->assertRedirect('/login');
-        $this->get(route('platform.audit.index'))->assertRedirect('/login');
+        $this->get(route('platform.shops.show', $shop))->assertRedirect(route('admin.login'));
+        $this->get(route('platform.audit.index'))->assertRedirect(route('admin.login'));
 
         $owner = $this->member($shop, 'Shop Owner');
         $cashier = $this->member($shop, 'Cashier');

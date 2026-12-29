@@ -115,5 +115,6 @@ return [
         'platform_2fa_recovery_regenerated' => 'रिकभरी कोडहरू पुनः सिर्जना गरियो',
         'platform_2fa_reset' => 'दुई-चरण प्रमाणीकरण रिसेट',
         'platform_owner_reset_link_created' => 'स्वामी पासवर्ड रिसेट लिंक सिर्जना भयो',
+        'platform_admin_created' => 'प्लेटफर्म प्रशासक सिर्जना गरियो',
     ],
 ];

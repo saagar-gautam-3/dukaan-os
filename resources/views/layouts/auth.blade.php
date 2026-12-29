@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @yield('meta')
     <title>@yield('title', config('app.name', 'Dukaan OS'))</title>
     @vite(['resources/scss/app.scss', 'resources/js/app.js'])
 </head>
