@@ -21,8 +21,8 @@ class PlatformAuthorizationTest extends TestCase
         $shop = Shop::factory()->create(['is_active' => true]);
 
         // anonymous
-        $this->get('/platform/shops')->assertRedirect('/login');
-        $this->get('/platform/shops/'.$shop->id.'/suspend')->assertRedirect('/login');
+        $this->get('/platform/shops')->assertRedirect(route('admin.login'));
+        $this->get('/platform/shops/'.$shop->id.'/suspend')->assertRedirect(route('admin.login'));
 
         // shop owner
         TenantContext::setShop($shop);

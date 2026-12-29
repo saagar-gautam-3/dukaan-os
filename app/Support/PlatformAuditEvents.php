@@ -24,6 +24,8 @@ final class PlatformAuditEvents
 
     public const OWNER_RESET_LINK_CREATED = 'platform.owner_reset_link_created';
 
+    public const ADMIN_CREATED = 'platform.admin_created';
+
     /** @var list<string> */
     public const ALL = [
         self::SHOP_SUSPENDED,
@@ -35,6 +37,7 @@ final class PlatformAuditEvents
         self::TWO_FACTOR_RECOVERY_REGENERATED,
         self::TWO_FACTOR_RESET,
         self::OWNER_RESET_LINK_CREATED,
+        self::ADMIN_CREATED,
     ];
 
     /** @var list<string> */

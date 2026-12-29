@@ -357,8 +357,8 @@ class TwoFactorTest extends TestCase
         ]);
 
         // Anonymous
-        $this->get(route('platform.2fa.setup'))->assertRedirect('/login');
-        $this->get(route('platform.2fa.challenge'))->assertRedirect('/login');
+        $this->get(route('platform.2fa.setup'))->assertRedirect(route('admin.login'));
+        $this->get(route('platform.2fa.challenge'))->assertRedirect(route('admin.login'));
 
         // Shop owner / cashier forbidden on platform 2FA routes.
         foreach ([$owner, $cashier] as $user) {
